@@ -1,0 +1,1860 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HH.Clone - Ish qidirish platformasi</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fafafa; }
+
+    :root {
+      --gold-50: #FFFDF0;
+      --gold-100: #FFF9C4;
+      --gold-200: #FFEE80;
+      --gold-300: #FFE342;
+      --gold-400: #FFD700;
+      --gold-500: #F5C400;
+      --gold-600: #D4A800;
+      --gold-700: #B8860B;
+      --gold-800: #8B6900;
+    }
+
+    .glass {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.08), rgba(255, 255, 255, 0.95));
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255, 215, 0, 0.25);
+      box-shadow: 0 1px 30px rgba(255, 215, 0, 0.06);
+    }
+
+    .glass-card {
+      background: linear-gradient(160deg, rgba(255, 215, 0, 0.06), rgba(255, 255, 255, 0.5));
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 215, 0, 0.18);
+      box-shadow: 0 8px 40px rgba(255, 215, 0, 0.08);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #FFD700 0%, #FFC107 40%, #FFB300 100%);
+      color: #1a1a1a;
+      font-weight: 600;
+      padding: 12px 32px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-size: 15px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 15px rgba(255, 215, 0, 0.3);
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(135deg, #FFC107 0%, #FFB300 40%, #FFD700 100%);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      border-radius: 12px;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 8px 30px rgba(255, 215, 0, 0.45);
+    }
+    .btn-primary:hover::before { opacity: 1; }
+    .btn-primary:active { transform: translateY(0) scale(0.98); }
+    .btn-primary span { position: relative; z-index: 1; }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-outline {
+      background: transparent;
+      color: #B8860B;
+      font-weight: 600;
+      padding: 12px 32px;
+      border-radius: 12px;
+      border: 2px solid #FFD700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 15px;
+    }
+    .btn-outline:hover {
+      background: rgba(255, 215, 0, 0.1);
+      box-shadow: 0 0 25px rgba(255, 215, 0, 0.2);
+      transform: translateY(-1px);
+    }
+
+    .card {
+      background: white;
+      border-radius: 16px;
+      border: 1px solid #f0f0f0;
+      padding: 16px 14px;
+      transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(255, 215, 0, 0.18), 0 0 0 1px rgba(255, 215, 0, 0.3);
+      border-color: rgba(255, 215, 0, 0.4);
+    }
+
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      display: flex; align-items: center; justify-content: center;
+      z-index: 100;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      animation: overlayFade 0.25s ease;
+    }
+    .modal {
+      background: white;
+      border-radius: 24px;
+      padding: 36px;
+      width: 100%; max-width: 420px;
+      max-height: 90vh; overflow-y: auto;
+      box-shadow: 0 25px 80px rgba(0,0,0,0.2);
+      animation: modalSlide 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes overlayFade { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modalSlide { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+    .input-field {
+      width: 100%; padding: 14px 18px;
+      border-radius: 12px;
+      border: 2px solid #eee;
+      font-size: 15px;
+      transition: all 0.25s ease;
+      outline: none;
+      background: #fafafa;
+    }
+    .input-field:focus {
+      border-color: #FFD700;
+      background: white;
+      box-shadow: 0 0 0 4px rgba(255, 215, 0, 0.1);
+    }
+
+    .badge {
+      display: inline-block; padding: 4px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 500;
+      transition: all 0.2s;
+    }
+    .badge:hover { transform: scale(1.05); }
+    .badge-yellow { background: linear-gradient(135deg, rgba(255, 215, 0, 0.25), rgba(255, 193, 7, 0.15)); color: #8B6900; }
+    .card:hover .badge-yellow { background: linear-gradient(135deg, rgba(255, 215, 0, 0.35), rgba(255, 193, 7, 0.25)); }
+    .badge-green { background: linear-gradient(135deg, rgba(34, 197, 94, 0.15), rgba(34, 197, 94, 0.08)); color: #16a34a; }
+    .badge-blue { background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(59, 130, 246, 0.08)); color: #2563eb; }
+    .badge-purple { background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(168, 85, 247, 0.08)); color: #7c3aed; }
+    .badge-red { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(239, 68, 68, 0.08)); color: #dc2626; }
+
+    .animate-up {
+      animation: slideUp 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .animate-up-d1 { animation-delay: 0.1s; }
+    .animate-up-d2 { animation-delay: 0.2s; }
+    .animate-up-d3 { animation-delay: 0.3s; }
+    .animate-up-d4 { animation-delay: 0.4s; }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.6s ease both;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .card-stagger {
+      opacity: 0;
+      animation: cardStagger 0.5s ease forwards;
+    }
+    @keyframes cardStagger {
+      from { opacity: 0; transform: translateY(20px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .pulse-glow {
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.3); }
+      50% { box-shadow: 0 0 20px 5px rgba(255, 215, 0, 0.1); }
+    }
+
+    .page { animation: pageIn 0.4s ease; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+
+    .yellow-divider {
+      height: 4px;
+      background: linear-gradient(90deg, transparent, #FFD700, #FFB300, #FFD700, transparent);
+      border-radius: 2px;
+      width: 80px;
+      margin: 0 auto 20px;
+    }
+
+    .icon-circle {
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .card:hover .icon-circle {
+      transform: scale(1.1) rotate(5deg);
+      box-shadow: 0 0 30px rgba(255, 215, 0, 0.25);
+    }
+
+    .heart-btn { cursor: pointer; transition: all 0.2s; }
+    .heart-btn:hover { transform: scale(1.15); }
+    .heart-btn.saved { color: #ef4444; }
+
+    .dropdown-menu {
+      animation: dropIn 0.15s ease;
+    }
+    @keyframes dropIn {
+      from { opacity: 0; transform: translateY(-8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .loader {
+      width: 32px; height: 32px;
+      border: 3px solid #FFD700;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin: 40px auto;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px;
+      background: #1f2937; color: white;
+      padding: 14px 24px; border-radius: 12px;
+      font-size: 14px; z-index: 200;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+      animation: toastIn 0.3s ease;
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <header class="glass sticky top-0 z-50">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+        <a href="/" class="text-2xl font-bold select-none" style="background: linear-gradient(135deg, #B8860B, #FFD700, #FFA500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">HH.Clone</a>
+        <nav class="hidden md:flex items-center gap-8 text-gray-600">
+          <a href="#" onclick="showPage('home')" class="hover:text-yellow-600 transition text-sm font-medium" id="nav-home" data-i18n="nav.home">Bosh sahifa</a>
+          <a href="#" onclick="showPage('vacancies')" class="hover:text-yellow-600 transition text-sm font-medium" id="nav-vacancies" data-i18n="nav.vacancies">Vakansiyalar</a>
+          <a href="#" onclick="showPage('companies')" class="hover:text-yellow-600 transition text-sm font-medium" id="nav-companies" data-i18n="nav.companies">Kompaniyalar</a>
+        </nav>
+        <div class="flex items-center gap-3" id="auth-area">
+          <select id="lang-select" onchange="changeLang(this.value)" class="bg-transparent border border-gray-300 rounded-lg px-3 py-1.5 text-sm outline-none focus:border-yellow-400">
+            <option value="uz">O'zbek</option>
+            <option value="ru">Русский</option>
+            <option value="en">English</option>
+          </select>
+          <div id="auth-buttons">
+            <button onclick="openModal('login')" class="text-sm font-medium text-gray-700 hover:text-yellow-600 transition" data-i18n="auth.login">Kirish</button>
+            <button onclick="openModal('register')" class="btn-primary text-sm !py-2 !px-5" data-i18n="auth.register">Ro'yxatdan o'tish</button>
+          </div>
+          <div id="user-menu" class="relative hidden">
+            <button onclick="toggleUserMenu()" class="flex items-center gap-2 text-sm font-medium text-gray-700 hover:text-yellow-600 transition">
+              <span id="user-name"></span>
+              <i class='bx bx-chevron-down'></i>
+            </button>
+            <div id="user-dropdown" class="dropdown-menu absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-100 py-2 hidden">
+              <a href="#" onclick="showPage('profile')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition" data-i18n="menu.profile"><i class='bx bx-user text-lg text-yellow-600'></i> Profil</a>
+              <a href="#" onclick="showPage('saved')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition" data-i18n="menu.saved"><i class='bx bx-heart text-lg text-yellow-600'></i> Saqlanganlar <span id="saved-count" class="ml-auto text-xs bg-yellow-100 text-yellow-700 px-2 py-0.5 rounded-full"></span></a>
+              <a href="#" onclick="showPage('applications')" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition" data-i18n="menu.applications"><i class='bx bx-briefcase text-lg text-yellow-600'></i> Arizalarim</a>
+              <a href="#" onclick="showPage('admin')" id="admin-link" class="flex items-center gap-3 px-4 py-2.5 text-sm text-gray-700 hover:bg-yellow-50 transition hidden" data-i18n="menu.admin"><i class='bx bx-bar-chart-alt-2 text-lg text-yellow-600'></i> Admin panel</a>
+              <hr class="my-1 border-gray-100">
+              <a href="#" onclick="logout()" class="flex items-center gap-3 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition" data-i18n="auth.logout"><i class='bx bx-log-out text-lg'></i> Chiqish</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-3 md:px-4 py-10">
+      <div id="page-home" class="page">
+        <div class="glass-card rounded-3xl px-6 md:px-12 py-16 md:py-24 text-center mb-14 animate-up">
+          <div class="yellow-divider"></div>
+          <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-4 animate-up animate-up-d1" data-i18n="hero.title">Ish qidiryapsizmi?</h1>
+          <p class="text-lg md:text-xl text-gray-500 mb-8 animate-up animate-up-d2" data-i18n="hero.subtitle">O'zingizga mos ishni toping</p>
+          <div class="max-w-2xl mx-auto flex gap-3 animate-up animate-up-d3">
+            <input type="text" id="search-input" data-i18n-placeholder="hero.search" placeholder="Vakansiya, kompaniya qidirish..." class="flex-1 px-6 py-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base shadow-sm" onkeydown="if(event.key==='Enter') doSearch()">
+            <button class="btn-primary px-8 text-base pulse-glow" onclick="doSearch()" data-i18n="hero.search.btn"><span>Qidirish</span></button>
+          </div>
+          <div class="flex gap-2 justify-center mt-6 flex-wrap animate-up animate-up-d4" id="hero-badges"></div>
+        </div>
+
+        <section class="mb-14">
+          <h2 class="text-2xl font-bold text-gray-900 mb-6" data-i18n="section.categories">Ommabop kategoriyalar</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="category-grid"></div>
+        </section>
+
+        <section class="mb-14">
+          <div class="flex justify-between items-center mb-6">
+            <h2 class="text-2xl font-bold text-gray-900" data-i18n="section.latest">So'nggi vakansiyalar</h2>
+            <a href="#" onclick="resetFilters(); showPage('vacancies')" class="text-yellow-600 hover:text-yellow-700 font-medium text-sm" data-i18n="section.view.all">Barchasini ko'rish →</a>
+          </div>
+          <div class="grid md:grid-cols-3 gap-3" id="vacancy-list"></div>
+        </section>
+      </div>
+
+      <div id="page-vacancies" class="page hidden">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-4">
+          <h1 class="text-3xl font-bold text-gray-900" id="vacancies-title" data-i18n="section.vacancies">Vakansiyalar</h1>
+          <div class="flex flex-wrap gap-3" id="filters-bar">
+            <select id="filter-category" onchange="applyFilters()" class="input-field !w-auto !py-2 !pr-8 text-sm">
+              <option value="" data-i18n="filter.all.categories">Barcha toifalar</option>
+            </select>
+            <select id="filter-location" onchange="applyFilters()" class="input-field !w-auto !py-2 !pr-8 text-sm">
+              <option value="" data-i18n="filter.all.cities">Barcha shaharlar</option>
+              <option value="Toshkent">Toshkent</option>
+              <option value="Samarqand">Samarqand</option>
+              <option value="Buxoro">Buxoro</option>
+              <option value="Namangan">Namangan</option>
+              <option value="Andijon">Andijon</option>
+              <option value="Farg'ona">Farg'ona</option>
+              <option value="Nukus">Nukus</option>
+              <option value="Qarshi">Qarshi</option>
+              <option value="Jizzax">Jizzax</option>
+              <option value="Guliston">Guliston</option>
+              <option value="Urganch">Urganch</option>
+              <option value="Termiz">Termiz</option>
+              <option value="Navoiy">Navoiy</option>
+            </select>
+            <select id="filter-employment" onchange="applyFilters()" class="input-field !w-auto !py-2 !pr-8 text-sm">
+              <option value="" data-i18n="filter.employment.type">Ish turi</option>
+              <option value="full_time" data-i18n="filter.full.time">To'liq stavka</option>
+              <option value="part_time" data-i18n="filter.part.time">Yarim stavka</option>
+              <option value="remote" data-i18n="filter.remote">Masofaviy</option>
+              <option value="internship" data-i18n="filter.internship">Stajirovka</option>
+            </select>
+            <select id="filter-experience" onchange="applyFilters()" class="input-field !w-auto !py-2 !pr-8 text-sm">
+              <option value="" data-i18n="filter.experience">Tajriba</option>
+              <option value="no_experience" data-i18n="filter.no.exp">Hech qanday</option>
+              <option value="1_3_years" data-i18n="filter.exp.1_3">1-3 yil</option>
+              <option value="3_5_years" data-i18n="filter.exp.3_5">3-5 yil</option>
+              <option value="5+_years" data-i18n="filter.exp.5_plus">5+ yil</option>
+            </select>
+          </div>
+        </div>
+        <div id="vacancy-full-list"></div>
+        <div id="vacancy-pagination" class="flex items-center justify-center gap-4 mt-8 hidden">
+          <button onclick="loadVacancyPage('prev')" id="pag-prev" class="btn-outline !py-2 !px-5 text-sm" data-i18n="filter.prev">Oldingi</button>
+          <span id="pag-info" class="text-sm text-gray-500"></span>
+          <button onclick="loadVacancyPage('next')" id="pag-next" class="btn-primary !py-2 !px-5 text-sm" data-i18n="filter.next"><span>Keyingi</span></button>
+        </div>
+      </div>
+
+      <div id="page-companies" class="page hidden">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between mb-6 gap-3">
+          <h1 class="text-3xl font-bold text-gray-900" data-i18n="section.companies">Kompaniyalar</h1>
+          <div class="flex items-center gap-3 w-full md:w-auto">
+            <div class="relative flex-1 md:w-64">
+              <i class="bx bx-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm"></i>
+              <input type="text" id="company-search" data-i18n-placeholder="hero.search" placeholder="Kompaniya qidirish..." class="input-field !pl-9 !py-2 text-sm" oninput="fetchCompaniesDelayed()">
+            </div>
+            <select id="company-sort" onchange="fetchCompanies()" class="input-field !w-auto !py-2 !pr-8 text-sm">
+              <option value="-created_at" data-i18n="sort.newest">Eng yangi</option>
+              <option value="-vacancy_count" data-i18n="sort.most.vacancies">Eng ko'p vakansiya</option>
+              <option value="-application_count" data-i18n="sort.most.apps">Eng ko'p ariza</option>
+              <option value="-max_salary" data-i18n="sort.highest.salary">Eng yuqori maosh</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-3 gap-4" id="companies-list"></div>
+      </div>
+
+      <div id="page-profile" class="page hidden">
+        <div class="max-w-2xl mx-auto">
+          <h1 class="text-3xl font-bold text-gray-900 mb-8" data-i18n="section.profile">Profil</h1>
+          <div class="card !p-8">
+            <div class="flex items-center gap-4 mb-6">
+              <div id="profile-avatar" class="w-20 h-20 rounded-2xl bg-gradient-to-br from-yellow-100 to-yellow-50 flex items-center justify-center text-3xl font-bold text-yellow-700 shadow-sm"></div>
+              <div>
+                <p class="text-xl font-bold text-gray-900" id="profile-name"></p>
+                <p class="text-sm text-gray-400" id="profile-phone"></p>
+                <span class="badge badge-yellow mt-2" id="profile-role"></span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-4 text-sm">
+              <div><span class="text-gray-400" data-i18n="profile.first.name">Ism:</span><br><span class="font-medium" id="profile-first-name"></span></div>
+              <div><span class="text-gray-400" data-i18n="profile.last.name">Familiya:</span><br><span class="font-medium" id="profile-last-name"></span></div>
+              <div><span class="text-gray-400" data-i18n="profile.username">Username:</span><br><span class="font-medium" id="profile-username"></span></div>
+              <div><span class="text-gray-400" data-i18n="profile.language">Til:</span><br><span class="font-medium" id="profile-language"></span></div>
+            </div>
+            <div id="profile-company-section" class="hidden mt-4 pt-4 border-t border-gray-100">
+              <p class="text-sm text-gray-400" data-i18n="profile.company">Kompaniya:</p>
+              <p class="font-medium" id="profile-company-name"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-saved" class="page hidden">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8" data-i18n="section.saved">Saqlangan vakansiyalar</h1>
+        <div id="saved-list" class="space-y-3"></div>
+      </div>
+
+      <div id="page-applications" class="page hidden">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8" data-i18n="section.applications">Mening arizalarim</h1>
+        <div id="applications-list" class="space-y-3"></div>
+      </div>
+
+      <div id="page-admin" class="page hidden">
+        <div class="flex justify-between items-center mb-8">
+          <h1 class="text-3xl font-bold text-gray-900" data-i18n="section.admin">Admin panel</h1>
+          <span class="text-sm bg-yellow-100 text-yellow-700 px-3 py-1 rounded-full" data-i18n="admin.label">Admin</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8" id="admin-stats">
+          <div class="glass-card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-gray-900" id="stat-users">-</div><div class="text-sm text-gray-500 mt-1" data-i18n="admin.users">Foydalanuvchilar</div></div>
+          <div class="glass-card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-gray-900" id="stat-vacancies">-</div><div class="text-sm text-gray-500 mt-1" data-i18n="admin.vacancies">Vakansiyalar</div></div>
+          <div class="glass-card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-gray-900" id="stat-active-vacancies">-</div><div class="text-sm text-gray-500 mt-1" data-i18n="admin.active.vacancies">Faol vakansiyalar</div></div>
+          <div class="glass-card rounded-2xl p-6 text-center"><div class="text-3xl font-bold text-gray-900" id="stat-applications">-</div><div class="text-sm text-gray-500 mt-1" data-i18n="admin.applications">Arizalar</div></div>
+        </div>
+        <div class="glass-card rounded-2xl p-6 mb-6">
+          <h2 class="text-lg font-bold text-gray-900 mb-4" data-i18n="admin.recent.vacancies">So'nggi vakansiyalar</h2>
+          <div id="admin-recent-vacancies" class="space-y-3"></div>
+        </div>
+      </div>
+    </main>
+
+    <div id="modal-login" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-900" data-i18n="auth.login.title">Tizimga kirish</h2>
+          <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+        <div class="space-y-4" id="login-step-phone">
+          <input type="tel" id="login-phone" data-i18n-placeholder="auth.phone.placeholder" placeholder="+998 XX XXX XX XX" class="input-field">
+          <button onclick="loginSendCode()" id="login-send-btn" class="btn-primary w-full text-center" data-i18n="auth.send.code"><span>Kod yuborish</span></button>
+          <p class="text-center text-sm text-gray-400"><span data-i18n="auth.no.account">Ro'yxatdan o'tmaganmisiz?</span> <a href="#" onclick="switchModal('register')" class="text-yellow-600 hover:underline" data-i18n="auth.or.register">Ro'yxatdan o'tish</a></p>
+        </div>
+        <div class="space-y-4 hidden" id="login-step-code">
+          <p class="text-sm text-gray-500 text-center" id="login-msg" data-i18n="auth.sms.sent.short">SMS kod yuborildi</p>
+          <input type="text" data-i18n-placeholder="auth.code.placeholder" placeholder="000000" maxlength="6" class="input-field text-center text-2xl tracking-widest" id="login-code" onkeydown="if(event.key==='Enter') loginVerify()">
+          <button onclick="loginVerify()" id="login-verify-btn" class="btn-primary w-full text-center" data-i18n="auth.verify"><span>Tasdiqlash</span></button>
+          <button onclick="document.getElementById('login-step-code').classList.add('hidden');document.getElementById('login-step-phone').classList.remove('hidden')" class="text-sm text-yellow-600 hover:underline w-full text-center" data-i18n="auth.change.number">Raqamni o'zgartirish</button>
+          <p id="login-error" class="text-sm text-red-500 text-center hidden"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-register" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+      <div class="modal">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-2xl font-bold text-gray-900" data-i18n="auth.register.title">Ro'yxatdan o'tish</h2>
+          <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+        </div>
+        <div id="reg-step-phone" class="space-y-4">
+          <input type="tel" id="reg-phone" data-i18n-placeholder="auth.phone.placeholder" placeholder="+998 XX XXX XX XX" class="input-field">
+          <button onclick="regSendCode()" id="reg-send-btn" class="btn-primary w-full text-center" data-i18n="auth.send.code"><span>Kod yuborish</span></button>
+          <p class="text-center text-sm text-gray-400"><span data-i18n="auth.has.account">Ro'yxatdan o'tganmisiz?</span> <a href="#" onclick="switchModal('login')" class="text-yellow-600 hover:underline" data-i18n="auth.or.login">Kirish</a></p>
+        </div>
+        <div id="reg-step-code" class="space-y-4 hidden">
+          <p class="text-sm text-gray-500 text-center" id="reg-msg" data-i18n="auth.sms.sent.short">SMS kod yuborildi</p>
+          <input type="text" data-i18n-placeholder="auth.code.placeholder" placeholder="000000" maxlength="6" class="input-field text-center text-2xl tracking-widest" id="reg-code" onkeydown="if(event.key==='Enter') regVerify()">
+          <button onclick="regVerify()" id="reg-verify-btn" class="btn-primary w-full text-center" data-i18n="auth.verify"><span>Tasdiqlash</span></button>
+          <p id="reg-error" class="text-sm text-red-500 text-center hidden"></p>
+        </div>
+        <div id="reg-step-info" class="space-y-4 hidden">
+          <div class="flex gap-3">
+            <input type="text" data-i18n-placeholder="auth.first.name" placeholder="Ism" class="input-field flex-1" id="reg-first-name">
+            <input type="text" data-i18n-placeholder="auth.last.name" placeholder="Familiya" class="input-field flex-1" id="reg-last-name">
+          </div>
+          <input type="text" data-i18n-placeholder="auth.username" placeholder="Username" class="input-field" id="reg-username">
+          <div class="flex gap-3">
+            <button onclick="selectRole('seeker')" id="role-seeker" class="flex-1 py-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 font-medium" data-i18n="auth.role.seeker">Ish qidiruvchi</button>
+            <button onclick="selectRole('employer')" id="role-employer" class="flex-1 py-3 rounded-xl border-2 border-gray-200 font-medium" data-i18n="auth.role.employer">Ish beruvchi</button>
+          </div>
+          <button onclick="regComplete()" id="reg-complete-btn" class="btn-primary w-full text-center" data-i18n="auth.register.btn"><span>Ro'yxatdan o'tish</span></button>
+          <p id="reg-info-error" class="text-sm text-red-500 text-center hidden"></p>
+        </div>
+      </div>
+    </div>
+
+    <div id="modal-vacancy-detail" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
+      <div class="modal !max-w-2xl">
+        <div class="flex justify-between items-start mb-6">
+          <div class="flex-1">
+            <h2 class="text-2xl font-bold text-gray-900" id="detail-title"></h2>
+            <p class="text-gray-500" id="detail-company"></p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="toggleSaveFromDetail()" id="detail-save-btn" class="text-2xl text-gray-300 hover:text-red-500 transition heart-btn"><i class='bx bx-heart'></i></button>
+            <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 mb-6" id="detail-badges"></div>
+        <p class="text-2xl font-bold mb-4" id="detail-salary" style="background: linear-gradient(135deg, #B8860B, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></p>
+        <div class="flex flex-wrap gap-4 mb-6 text-sm text-gray-500" id="detail-meta"></div>
+        <p class="text-gray-600 mb-8 leading-relaxed whitespace-pre-line" id="detail-description"></p>
+        <div class="flex gap-3">
+          <button onclick="applyToVacancy()" id="detail-apply-btn" class="btn-primary flex-1 text-center" data-i18n="vacancy.apply"><span>Ariza berish</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ─── API Configuration ───────────────────────────────────────────
+    const API = 'http://127.0.0.1:8000';
+
+    // ─── State ───────────────────────────────────────────────────────
+    const state = {
+      token: localStorage.getItem('access_token'),
+      lang: localStorage.getItem('lang') || 'uz',
+      user: null,
+      categories: [],
+      companies: [],
+      savedIds: new Set(),
+      savedMap: new Map(),
+      currentVacancies: [],
+      vacanciesCount: 0,
+      vacanciesNext: null,
+      vacanciesPrev: null,
+      usdRate: null,
+      filters: { search: '', category: '', location: '', employment_type: '', experience_level: '', ordering: '' },
+      regPhone: '',
+      regCode: '',
+      regRole: 'seeker',
+      detailVacancy: null,
+      isLoading: false,
+    };
+
+    const LANG = {
+      uz: {
+        // Nav
+        'nav.home': 'Bosh sahifa',
+        'nav.vacancies': 'Vakansiyalar',
+        'nav.companies': 'Kompaniyalar',
+        // Auth
+        'auth.login': 'Kirish',
+        'auth.register': "Ro'yxatdan o'tish",
+        'auth.login.title': 'Tizimga kirish',
+        'auth.register.title': "Ro'yxatdan o'tish",
+        'auth.send.code': 'Kod yuborish',
+        'auth.sending': 'Yuborilmoqda...',
+        'auth.verify': 'Tasdiqlash',
+        'auth.verifying': 'Tekshirilmoqda...',
+        'auth.register.btn': "Ro'yxatdan o'tish",
+        'auth.registering': "Ro'yxatdan o'tkazilmoqda...",
+        'auth.phone.placeholder': '+998 XX XXX XX XX',
+        'auth.code.placeholder': '000000',
+        'auth.sms.sent': 'SMS kod {phone} raqamiga yuborildi (DEBUG: {code})',
+        'auth.sms.sent.short': 'SMS kod yuborildi',
+        'auth.code.invalid': "Kod noto'g'ri yoki foydalanuvchi topilmadi. Ro'yxatdan o'ting.",
+        'auth.code.invalid.short': "Kod noto'g'ri. Qayta urinib ko'ring.",
+        'auth.enter.phone': "Telefon raqamni to'liq kiriting",
+        'auth.enter.name': 'Ismingizni kiriting',
+        'auth.change.number': "Raqamni o'zgartirish",
+        'auth.has.account': "Ro'yxatdan o'tganmisiz?",
+        'auth.no.account': "Ro'yxatdan o'tmaganmisiz?",
+        'auth.or.login': 'Kirish',
+        'auth.or.register': "Ro'yxatdan o'tish",
+        'auth.first.name': 'Ism',
+        'auth.last.name': 'Familiya',
+        'auth.username': 'Username',
+        'auth.role.seeker': 'Ish qidiruvchi',
+        'auth.role.employer': 'Ish beruvchi',
+        'auth.login.success': 'Muvaffaqiyatli kirdingiz',
+        'auth.register.success': "Muvaffaqiyatli ro'yxatdan o'tdingiz",
+        'auth.logout': 'Chiqish',
+        'auth.logout.success': 'Tizimdan chiqildi',
+        // User menu
+        'menu.profile': 'Profil',
+        'menu.saved': 'Saqlanganlar',
+        'menu.applications': 'Arizalarim',
+        'menu.admin': 'Admin panel',
+        // Hero
+        'hero.title': 'Ish qidiryapsizmi?',
+        'hero.subtitle': "O'zingizga mos ishni toping",
+        'hero.search': 'Vakansiya, kompaniya qidirish...',
+        'hero.search.btn': 'Qidirish',
+        // Sections
+        'section.categories': 'Ommabop kategoriyalar',
+        'section.latest': "So'nggi vakansiyalar",
+        'section.view.all': "Barchasini ko'rish →",
+        'section.vacancies': 'Vakansiyalar',
+        'section.companies': 'Kompaniyalar',
+        'section.saved': 'Saqlangan vakansiyalar',
+        'section.applications': 'Mening arizalarim',
+        'section.admin': 'Admin panel',
+        'section.profile': 'Profil',
+        // Filters
+        'filter.all.categories': 'Barcha toifalar',
+        'filter.all.cities': 'Barcha shaharlar',
+        'filter.employment.type': 'Ish turi',
+        'filter.experience': 'Tajriba',
+        'filter.full.time': "To'liq stavka",
+        'filter.part.time': 'Yarim stavka',
+        'filter.remote': 'Masofaviy',
+        'filter.internship': 'Stajirovka',
+        'filter.office': 'Ofis',
+        'filter.no.exp': "Tajribasiz",
+        'filter.exp.1_3': '1-3 yil',
+        'filter.exp.3_5': '3-6 yil',
+        'filter.exp.5_plus': '5+ yil',
+        'filter.prev': 'Oldingi',
+        'filter.next': 'Keyingi',
+        // Sort
+        'sort.newest': 'Eng yangi',
+        'sort.most.vacancies': "Eng ko'p vakansiya",
+        'sort.most.apps': "Eng ko'p ariza",
+        'sort.highest.salary': 'Eng yuqori maosh',
+        // Vacancy
+        'vacancy.unknown.company': "Noma'lum",
+        'vacancy.unknown.category': 'Boshqa',
+        'vacancy.no.description': 'Tavsif mavjud emas',
+        'vacancy.apply': 'Ariza berish',
+        'vacancy.apply.login': 'Ariza berish (Kirish talab qilinadi)',
+        'vacancy.salary.negotiable': 'Kelishilgan',
+        'salary.from': 'dan',
+        'salary.up.to': 'gacha',
+        'salary.som': "so'm",
+        'salary.mln': 'mln',
+        'salary.thousand': 'ming',
+        // Saved
+        'saved.login.required': "Saqlanganlarni ko'rish uchun tizimga kiring",
+        'saved.empty': 'Saqlangan vakansiyalar mavjud emas',
+        'saved.added': "Saqlanganlarga qo'shildi",
+        'saved.removed': 'Saqlanganlardan olib tashlandi',
+        // Applications
+        'app.login.required': "Arizalarni ko'rish uchun tizimga kiring",
+        'app.empty': 'Arizalar mavjud emas',
+        'app.submitted': 'Arizangiz qabul qilindi',
+        'app.status.pending': 'Kutilmoqda',
+        'app.status.accepted': 'Qabul qilingan',
+        'app.status.rejected': 'Rad etilgan',
+        'app.sent.at': 'Yuborilgan: {date}',
+        // Profile
+        'profile.first.name': 'Ism:',
+        'profile.last.name': 'Familiya:',
+        'profile.username': 'Username:',
+        'profile.language': 'Til:',
+        'profile.company': 'Kompaniya:',
+        'profile.role.employer': 'Ish beruvchi',
+        'profile.role.seeker': 'Ish qidiruvchi',
+        // Admin
+        'admin.label': 'Admin',
+        'admin.users': 'Foydalanuvchilar',
+        'admin.vacancies': 'Vakansiyalar',
+        'admin.active.vacancies': 'Faol vakansiyalar',
+        'admin.applications': 'Arizalar',
+        'admin.recent.vacancies': "So'nggi vakansiyalar",
+        'admin.vacancy.active': 'Faol',
+        'admin.vacancy.closed': 'Yopiq',
+        // Common
+        'common.loading.error': "Ma'lumotlarni yuklashda xatolik",
+        'common.error': 'Xatolik yuz berdi',
+        'common.categories.not.loaded': 'Kategoriyalar yuklanmadi',
+        'common.loading.error.icon': '⚠️',
+        'common.vacancies.not.loaded': 'Vakansiyalar yuklanmadi',
+        'common.not.found': 'Hech narsa topilmadi',
+        'common.categories.empty': 'Kategoriyalar mavjud emas',
+        'common.companies.empty': 'Kompaniyalar mavjud emas',
+        'common.searched': "Qidiruv: {query}",
+        'common.vacancy.label': 'ta vakansiya',
+        'common.paginator.info': '{shown} / {total} ta',
+        'common.no.data': "Ma'lumot yo'q",
+        'common.not.loaded': 'Yuklanmadi',
+        'common.applications.short': 'ta ariza',
+        // Time
+        'time.just.now': 'hozir',
+        'time.min.ago': '{n} min oldin',
+        'time.hour.ago': '{n} soat oldin',
+        'time.day.ago': '{n} kun oldin',
+        // Companies
+        'companies.vacancy.count': '{n} ta vakansiya',
+        // Search
+        'search.title': "Qidiruv: {q}",
+        // Saved toggle
+        'saved.login.first': "Saqlash uchun tizimga kiring",
+      },
+      ru: {
+        'nav.home': 'Главная',
+        'nav.vacancies': 'Вакансии',
+        'nav.companies': 'Компании',
+        'auth.login': 'Войти',
+        'auth.register': 'Регистрация',
+        'auth.login.title': 'Вход в систему',
+        'auth.register.title': 'Регистрация',
+        'auth.send.code': 'Отправить код',
+        'auth.sending': 'Отправляется...',
+        'auth.verify': 'Подтвердить',
+        'auth.verifying': 'Проверяется...',
+        'auth.register.btn': 'Зарегистрироваться',
+        'auth.registering': 'Регистрируется...',
+        'auth.phone.placeholder': '+998 XX XXX XX XX',
+        'auth.code.placeholder': '000000',
+        'auth.sms.sent': 'SMS-код отправлен на {phone} (DEBUG: {code})',
+        'auth.sms.sent.short': 'SMS-код отправлен',
+        'auth.code.invalid': 'Неверный код или пользователь не найден. Зарегистрируйтесь.',
+        'auth.code.invalid.short': 'Неверный код. Попробуйте снова.',
+        'auth.enter.phone': 'Введите номер телефона полностью',
+        'auth.enter.name': 'Введите ваше имя',
+        'auth.change.number': 'Изменить номер',
+        'auth.has.account': 'Уже зарегистрированы?',
+        'auth.no.account': 'Ещё не зарегистрированы?',
+        'auth.or.login': 'Войти',
+        'auth.or.register': 'Регистрация',
+        'auth.first.name': 'Имя',
+        'auth.last.name': 'Фамилия',
+        'auth.username': 'Имя пользователя',
+        'auth.role.seeker': 'Соискатель',
+        'auth.role.employer': 'Работодатель',
+        'auth.login.success': 'Вход выполнен успешно',
+        'auth.register.success': 'Регистрация прошла успешно',
+        'auth.logout': 'Выйти',
+        'auth.logout.success': 'Вы вышли из системы',
+        'menu.profile': 'Профиль',
+        'menu.saved': 'Сохранённые',
+        'menu.applications': 'Мои заявки',
+        'menu.admin': 'Админ панель',
+        'hero.title': 'Ищете работу?',
+        'hero.subtitle': 'Найдите работу своей мечты',
+        'hero.search': 'Поиск вакансий, компаний...',
+        'hero.search.btn': 'Поиск',
+        'section.categories': 'Популярные категории',
+        'section.latest': 'Последние вакансии',
+        'section.view.all': 'Смотреть все →',
+        'section.vacancies': 'Вакансии',
+        'section.companies': 'Компании',
+        'section.saved': 'Сохранённые вакансии',
+        'section.applications': 'Мои заявки',
+        'section.admin': 'Админ панель',
+        'section.profile': 'Профиль',
+        'filter.all.categories': 'Все категории',
+        'filter.all.cities': 'Все города',
+        'filter.employment.type': 'Тип занятости',
+        'filter.experience': 'Опыт',
+        'filter.full.time': 'Полный день',
+        'filter.part.time': 'Неполный день',
+        'filter.remote': 'Удалённо',
+        'filter.internship': 'Стажировка',
+        'filter.office': 'Офис',
+        'filter.no.exp': 'Без опыта',
+        'filter.exp.1_3': '1-3 года',
+        'filter.exp.3_5': '3-6 лет',
+        'filter.exp.5_plus': '5+ лет',
+        'filter.prev': 'Назад',
+        'filter.next': 'Вперёд',
+        'sort.newest': 'Новые',
+        'sort.most.vacancies': 'Больше вакансий',
+        'sort.most.apps': 'Больше заявок',
+        'sort.highest.salary': 'Высокая зарплата',
+        'vacancy.unknown.company': 'Неизвестно',
+        'vacancy.unknown.category': 'Другое',
+        'vacancy.no.description': 'Описание отсутствует',
+        'vacancy.apply': 'Откликнуться',
+        'vacancy.apply.login': 'Откликнуться (Требуется вход)',
+        'vacancy.salary.negotiable': 'Договорная',
+        'salary.from': 'от',
+        'salary.up.to': 'до',
+        'salary.som': 'сум',
+        'salary.mln': 'млн',
+        'salary.thousand': 'тыс',
+        'saved.login.required': 'Войдите, чтобы увидеть сохранённые',
+        'saved.empty': 'Сохранённых вакансий нет',
+        'saved.added': 'Добавлено в сохранённые',
+        'saved.removed': 'Удалено из сохранённых',
+        'app.login.required': 'Войдите, чтобы увидеть заявки',
+        'app.empty': 'Заявок нет',
+        'app.submitted': 'Ваша заявка принята',
+        'app.status.pending': 'На рассмотрении',
+        'app.status.accepted': 'Принято',
+        'app.status.rejected': 'Отклонено',
+        'app.sent.at': 'Отправлено: {date}',
+        'profile.first.name': 'Имя:',
+        'profile.last.name': 'Фамилия:',
+        'profile.username': 'Имя пользователя:',
+        'profile.language': 'Язык:',
+        'profile.company': 'Компания:',
+        'profile.role.employer': 'Работодатель',
+        'profile.role.seeker': 'Соискатель',
+        'admin.label': 'Админ',
+        'admin.users': 'Пользователи',
+        'admin.vacancies': 'Вакансии',
+        'admin.active.vacancies': 'Активные вакансии',
+        'admin.applications': 'Заявки',
+        'admin.recent.vacancies': 'Последние вакансии',
+        'admin.vacancy.active': 'Активна',
+        'admin.vacancy.closed': 'Закрыта',
+        'common.loading.error': 'Ошибка загрузки данных',
+        'common.error': 'Произошла ошибка',
+        'common.categories.not.loaded': 'Категории не загружены',
+        'common.loading.error.icon': '⚠️',
+        'common.vacancies.not.loaded': 'Вакансии не загружены',
+        'common.not.found': 'Ничего не найдено',
+        'common.categories.empty': 'Категории отсутствуют',
+        'common.companies.empty': 'Компании отсутствуют',
+        'common.searched': 'Поиск: {query}',
+        'common.vacancy.label': 'вакансий',
+        'common.paginator.info': '{shown} / {total}',
+        'common.no.data': 'Нет данных',
+        'common.not.loaded': 'Не загружено',
+        'common.applications.short': 'заявок',
+        'time.just.now': 'только что',
+        'time.min.ago': '{n} мин назад',
+        'time.hour.ago': '{n} ч назад',
+        'time.day.ago': '{n} дн назад',
+        'companies.vacancy.count': '{n} вакансий',
+        'search.title': 'Поиск: {q}',
+        'saved.login.first': 'Войдите, чтобы сохранять',
+      },
+      en: {
+        'nav.home': 'Home',
+        'nav.vacancies': 'Vacancies',
+        'nav.companies': 'Companies',
+        'auth.login': 'Login',
+        'auth.register': 'Register',
+        'auth.login.title': 'Login',
+        'auth.register.title': 'Register',
+        'auth.send.code': 'Send code',
+        'auth.sending': 'Sending...',
+        'auth.verify': 'Verify',
+        'auth.verifying': 'Verifying...',
+        'auth.register.btn': 'Register',
+        'auth.registering': 'Registering...',
+        'auth.phone.placeholder': '+998 XX XXX XX XX',
+        'auth.code.placeholder': '000000',
+        'auth.sms.sent': 'SMS sent to {phone} (DEBUG: {code})',
+        'auth.sms.sent.short': 'SMS code sent',
+        'auth.code.invalid': 'Invalid code or user not found. Please register.',
+        'auth.code.invalid.short': 'Invalid code. Try again.',
+        'auth.enter.phone': 'Enter full phone number',
+        'auth.enter.name': 'Enter your name',
+        'auth.change.number': 'Change number',
+        'auth.has.account': 'Already registered?',
+        'auth.no.account': 'Not registered yet?',
+        'auth.or.login': 'Login',
+        'auth.or.register': 'Register',
+        'auth.first.name': 'First name',
+        'auth.last.name': 'Last name',
+        'auth.username': 'Username',
+        'auth.role.seeker': 'Job seeker',
+        'auth.role.employer': 'Employer',
+        'auth.login.success': 'Login successful',
+        'auth.register.success': 'Registration successful',
+        'auth.logout': 'Logout',
+        'auth.logout.success': 'Logged out',
+        'menu.profile': 'Profile',
+        'menu.saved': 'Saved',
+        'menu.applications': 'Applications',
+        'menu.admin': 'Admin panel',
+        'hero.title': 'Looking for a job?',
+        'hero.subtitle': 'Find your perfect job',
+        'hero.search': 'Search vacancies, companies...',
+        'hero.search.btn': 'Search',
+        'section.categories': 'Popular categories',
+        'section.latest': 'Latest vacancies',
+        'section.view.all': 'View all →',
+        'section.vacancies': 'Vacancies',
+        'section.companies': 'Companies',
+        'section.saved': 'Saved vacancies',
+        'section.applications': 'My applications',
+        'section.admin': 'Admin panel',
+        'section.profile': 'Profile',
+        'filter.all.categories': 'All categories',
+        'filter.all.cities': 'All cities',
+        'filter.employment.type': 'Employment type',
+        'filter.experience': 'Experience',
+        'filter.full.time': 'Full time',
+        'filter.part.time': 'Part time',
+        'filter.remote': 'Remote',
+        'filter.internship': 'Internship',
+        'filter.office': 'Office',
+        'filter.no.exp': 'No experience',
+        'filter.exp.1_3': '1-3 years',
+        'filter.exp.3_5': '3-6 years',
+        'filter.exp.5_plus': '5+ years',
+        'filter.prev': 'Previous',
+        'filter.next': 'Next',
+        'sort.newest': 'Newest',
+        'sort.most.vacancies': 'Most vacancies',
+        'sort.most.apps': 'Most applications',
+        'sort.highest.salary': 'Highest salary',
+        'vacancy.unknown.company': 'Unknown',
+        'vacancy.unknown.category': 'Other',
+        'vacancy.no.description': 'No description',
+        'vacancy.apply': 'Apply',
+        'vacancy.apply.login': 'Apply (Login required)',
+        'vacancy.salary.negotiable': 'Negotiable',
+        'salary.from': 'from',
+        'salary.up.to': 'up to',
+        'salary.som': 'UZS',
+        'salary.mln': 'mln',
+        'salary.thousand': 'K',
+        'saved.login.required': 'Login to view saved items',
+        'saved.empty': 'No saved vacancies',
+        'saved.added': 'Added to saved',
+        'saved.removed': 'Removed from saved',
+        'app.login.required': 'Login to view applications',
+        'app.empty': 'No applications',
+        'app.submitted': 'Application submitted',
+        'app.status.pending': 'Pending',
+        'app.status.accepted': 'Accepted',
+        'app.status.rejected': 'Rejected',
+        'app.sent.at': 'Sent: {date}',
+        'profile.first.name': 'First name:',
+        'profile.last.name': 'Last name:',
+        'profile.username': 'Username:',
+        'profile.language': 'Language:',
+        'profile.company': 'Company:',
+        'profile.role.employer': 'Employer',
+        'profile.role.seeker': 'Job seeker',
+        'admin.label': 'Admin',
+        'admin.users': 'Users',
+        'admin.vacancies': 'Vacancies',
+        'admin.active.vacancies': 'Active vacancies',
+        'admin.applications': 'Applications',
+        'admin.recent.vacancies': 'Recent vacancies',
+        'admin.vacancy.active': 'Active',
+        'admin.vacancy.closed': 'Closed',
+        'common.loading.error': 'Error loading data',
+        'common.error': 'An error occurred',
+        'common.categories.not.loaded': 'Categories not loaded',
+        'common.loading.error.icon': '⚠️',
+        'common.vacancies.not.loaded': 'Vacancies not loaded',
+        'common.not.found': 'Nothing found',
+        'common.categories.empty': 'No categories',
+        'common.companies.empty': 'No companies',
+        'common.searched': 'Search: {query}',
+        'common.vacancy.label': 'vacancies',
+        'common.paginator.info': '{shown} / {total}',
+        'common.no.data': 'No data',
+        'common.not.loaded': 'Not loaded',
+        'common.applications.short': 'applications',
+        'time.just.now': 'just now',
+        'time.min.ago': '{n} min ago',
+        'time.hour.ago': '{n} hours ago',
+        'time.day.ago': '{n} days ago',
+        'companies.vacancy.count': '{n} vacancies',
+        'search.title': 'Search: {q}',
+        'saved.login.first': 'Login to save',
+      },
+    };
+
+    function _t(key, params) {
+      const dict = LANG[state.lang] || LANG['uz'];
+      let val = dict[key] || LANG['uz'][key] || key;
+      if (params) {
+        for (const k in params) val = val.replace('{' + k + '}', params[k]);
+      }
+      return val;
+    }
+    function getHeaders() {
+      const h = { 'Content-Type': 'application/json' };
+      if (state.token) h['Authorization'] = 'Bearer ' + state.token;
+      return h;
+    }
+
+    function handleUnauthorized() {
+      state.token = null;
+      localStorage.removeItem('access_token');
+      updateAuthUI();
+    }
+
+    async function apiGet(url) {
+      const r = await fetch(url, { headers: getHeaders() });
+      if (r.status === 401) { handleUnauthorized(); throw new Error('Unauthorized'); }
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || d.message || 'HTTP ' + r.status); }
+      return r.json();
+    }
+
+    async function apiPost(url, body) {
+      const r = await fetch(url, { method: 'POST', headers: getHeaders(), body: JSON.stringify(body) });
+      if (r.status === 401) { handleUnauthorized(); throw new Error('Unauthorized'); }
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || d.message || JSON.stringify(d));
+      return d;
+    }
+
+    async function apiDelete(url) {
+      const r = await fetch(url, { method: 'DELETE', headers: getHeaders() });
+      if (r.status === 401) { handleUnauthorized(); throw new Error('Unauthorized'); }
+      if (!r.ok) { const d = await r.json().catch(() => ({})); throw new Error(d.detail || d.message || 'HTTP ' + r.status); }
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 3000);
+    }
+
+    function timeAgo(dateStr) {
+      if (!dateStr) return '';
+      const now = Date.now();
+      const d = new Date(dateStr).getTime();
+      const diff = Math.floor((now - d) / 1000);
+      if (diff < 60) return _t('time.just.now');
+      if (diff < 3600) return _t('time.min.ago', { n: Math.floor(diff / 60) });
+      if (diff < 86400) return _t('time.hour.ago', { n: Math.floor(diff / 3600) });
+      if (diff < 2592000) return _t('time.day.ago', { n: Math.floor(diff / 86400) });
+      const localeMap = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+      return new Date(dateStr).toLocaleDateString(localeMap[state.lang] || 'uz-UZ');
+    }
+
+    function fmtSalary(min, max, currency) {
+      currency = currency || 'UZS';
+      if (!min && !max) return _t('vacancy.salary.negotiable');
+      const n = v => {
+        if (!v) return null;
+        if (v >= 1000000) return (v / 1000000).toFixed(v % 1000000 === 0 ? 0 : 1) + ' ' + _t('salary.mln');
+        if (v >= 1000) return (v / 1000).toFixed(0) + ' ' + _t('salary.thousand');
+        return v;
+      };
+      const mn = n(min), mx = n(max);
+      let result = '';
+      if (currency === 'USD' && state.usdRate && state.usdRate > 0) {
+        const mnUzs = min ? Math.round(min * state.usdRate) : null;
+        const mxUzs = max ? Math.round(max * state.usdRate) : null;
+        const mnUzsN = n(mnUzs), mxUzsN = n(mxUzs);
+        if (mn && mx) result = mn + ' - ' + mx + ' $';
+        else if (mn) result = _t('salary.from') + ' ' + mn + ' $';
+        else result = _t('salary.up.to') + ' ' + mx + ' $';
+        if (mnUzsN && mxUzsN) result += ' (' + mnUzsN + ' - ' + mxUzsN + ' ' + _t('salary.som') + ')';
+        else if (mnUzsN) result += ' (' + mnUzsN + ' ' + _t('salary.som') + _t('salary.from') + ')';
+        else if (mxUzsN) result += ' (' + mxUzsN + ' ' + _t('salary.som') + _t('salary.up.to') + ')';
+      } else {
+        if (mn && mx) result = mn + ' - ' + mx + ' ' + _t('salary.som');
+        else if (mn) result = _t('salary.from') + ' ' + mn + ' ' + _t('salary.som');
+        else result = _t('salary.up.to') + ' ' + mx + ' ' + _t('salary.som');
+        if (currency === 'USD' && min) {
+          result += ' (' + (min) + ' - ' + (max || min) + ' $)';
+        }
+      }
+      return result;
+    }
+
+    function getCompanyInitial(name) {
+      return name ? name.charAt(0).toUpperCase() : '?';
+    }
+
+    function companyHtml(logo, size, name) {
+      if (logo) {
+        return `<img src="${logo}" alt="${name}" class="w-11 h-11 rounded-xl object-cover shadow-sm">`;
+      }
+      const s = (size || '').replace(/[+,]/g, '');
+      const num = parseInt(s, 10) || 0;
+      if (num >= 1000) {
+        return `<div class="w-11 h-11 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-xl flex items-center justify-center text-yellow-700 shadow-sm"><i class="bx bx-buildings text-xl"></i></div>`;
+      } else if (num >= 100) {
+        return `<div class="w-11 h-11 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-xl flex items-center justify-center text-yellow-700 shadow-sm"><i class="bx bx-home text-xl"></i></div>`;
+      } else {
+        return `<div class="w-11 h-11 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-xl flex items-center justify-center text-yellow-700 font-bold shadow-sm">${getCompanyInitial(name)}</div>`;
+      }
+    }
+
+    function categoryIcon(name) {
+      const m = {
+        'IT': '💻', 'Marketing': '📊', 'Dizayn': '🎨', 'Moliya': '💰',
+        'Sales': '📈', 'Sotuv': '📈', 'HR': '👥', 'Administratsiya': '📋',
+        'Qurilish': '🏗️', 'Transport': '🚚', "Ta'lim": '📚',
+        "Sog'liqni saqlash": '🏥', 'Xizmat ko\'rsatish': '🛎️',
+        'Yurist': '⚖️', 'Buxgalteriya': '🧾', 'Media': '📺',
+      };
+      return m[name] || '💼';
+    }
+
+    function badgeClass(name) {
+      const m = {
+        'IT': 'badge-yellow', 'Marketing': 'badge-green', 'Dizayn': 'badge-blue',
+        'Moliya': 'badge-purple', 'HR': 'badge-red',
+      };
+      return m[name] || 'badge-yellow';
+    }
+
+    function loading(el) { el.innerHTML = '<div class="loader"></div>'; }
+
+    function empty(el, msg) { el.innerHTML = '<div class="text-center py-16 text-gray-400"><p class="text-4xl mb-3">📭</p><p class="text-lg">' + (msg || _t('common.not.found')) + '</p></div>'; }
+
+    function formatDate(d) {
+      if (!d) return '';
+      const date = new Date(d);
+      const localeMap = { uz: 'uz-UZ', ru: 'ru-RU', en: 'en-US' };
+      return date.toLocaleDateString(localeMap[state.lang] || 'uz-UZ', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+
+    // ─── Auth ────────────────────────────────────────────────────────
+    async function checkAuth() {
+      if (!state.token) { updateAuthUI(); return; }
+      try {
+        const u = await apiGet(API + '/api/auth/me/');
+        state.user = u;
+        updateAuthUI();
+        await fetchSavedIds();
+      } catch (e) {
+        state.token = null;
+        localStorage.removeItem('access_token');
+        state.user = null;
+        updateAuthUI();
+      }
+    }
+
+    async function loginSendCode() {
+      const phone = document.getElementById('login-phone').value.trim();
+      if (!phone || phone.length < 9) { showToast(_t('auth.enter.phone')); return; }
+      const btn = document.getElementById('login-send-btn');
+      btn.disabled = true; btn.innerHTML = '<span>' + _t('auth.sending') + '</span>';
+      try {
+        const res = await apiPost(API + '/api/auth/send-code/', { phone: phone });
+        document.getElementById('login-step-phone').classList.add('hidden');
+        document.getElementById('login-step-code').classList.remove('hidden');
+        document.getElementById('login-msg').textContent = _t('auth.sms.sent', { phone: phone, code: res.code });
+        document.getElementById('login-error').classList.add('hidden');
+      } catch (e) {
+        showToast(e.message || _t('common.error'));
+      }
+      btn.disabled = false; btn.innerHTML = '<span>' + _t('auth.send.code') + '</span>';
+    }
+
+    async function loginVerify() {
+      const phone = document.getElementById('login-phone').value.trim();
+      const code = document.getElementById('login-code').value.trim();
+      if (!code || code.length < 4) { showToast(_t('auth.code.placeholder')); return; }
+      const btn = document.getElementById('login-verify-btn');
+      btn.disabled = true; btn.innerHTML = '<span>' + _t('auth.verifying') + '</span>';
+      try {
+        const res = await apiPost(API + '/api/auth/verify-code/', { phone: phone, code: code });
+        state.token = res.token;
+        localStorage.setItem('access_token', res.token);
+        closeModal();
+        await checkAuth();
+        showToast(_t('auth.login.success'));
+      } catch (e) {
+        const errEl = document.getElementById('login-error');
+        errEl.textContent = _t('auth.code.invalid');
+        errEl.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.innerHTML = '<span>' + _t('auth.verify') + '</span>';
+    }
+
+    async function regSendCode() {
+      const phone = document.getElementById('reg-phone').value.trim();
+      if (!phone || phone.length < 9) { showToast(_t('auth.enter.phone')); return; }
+      state.regPhone = phone;
+      const btn = document.getElementById('reg-send-btn');
+      btn.disabled = true; btn.innerHTML = '<span>' + _t('auth.sending') + '</span>';
+      try {
+        const res = await apiPost(API + '/api/auth/send-code/', { phone: phone });
+        document.getElementById('reg-step-phone').classList.add('hidden');
+        document.getElementById('reg-step-code').classList.remove('hidden');
+        document.getElementById('reg-msg').textContent = _t('auth.sms.sent', { phone: phone, code: res.code });
+        document.getElementById('reg-error').classList.add('hidden');
+      } catch (e) {
+        showToast(e.message || _t('common.error'));
+      }
+      btn.disabled = false; btn.innerHTML = '<span>' + _t('auth.send.code') + '</span>';
+    }
+
+    async function regVerify() {
+      const code = document.getElementById('reg-code').value.trim();
+      if (!code || code.length < 4) { showToast(_t('auth.code.placeholder')); return; }
+      state.regCode = code;
+      const btn = document.getElementById('reg-verify-btn');
+      btn.disabled = true; btn.innerHTML = '<span>' + _t('auth.verifying') + '</span>';
+      try {
+        await apiPost(API + '/api/auth/verify-code/', { phone: state.regPhone, code: state.regCode });
+        document.getElementById('reg-step-code').classList.add('hidden');
+        document.getElementById('reg-step-info').classList.remove('hidden');
+        document.getElementById('reg-error').classList.add('hidden');
+      } catch (e) {
+        const errEl = document.getElementById('reg-error');
+        errEl.textContent = _t('auth.code.invalid.short');
+        errEl.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.innerHTML = '<span>' + _t('auth.verify') + '</span>';
+    }
+
+    function selectRole(role) {
+      state.regRole = role;
+      document.getElementById('role-seeker').className = (role === 'seeker' ? 'flex-1 py-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 font-medium' : 'flex-1 py-3 rounded-xl border-2 border-gray-200 font-medium');
+      document.getElementById('role-employer').className = (role === 'employer' ? 'flex-1 py-3 rounded-xl border-2 border-yellow-400 bg-yellow-50 font-medium' : 'flex-1 py-3 rounded-xl border-2 border-gray-200 font-medium');
+    }
+
+    async function regComplete() {
+      const firstName = document.getElementById('reg-first-name').value.trim();
+      const lastName = document.getElementById('reg-last-name').value.trim();
+      const username = document.getElementById('reg-username').value.trim() || firstName;
+      if (!firstName) { showToast(_t('auth.enter.name')); return; }
+      const btn = document.getElementById('reg-complete-btn');
+      btn.disabled = true; btn.innerHTML = '<span>' + _t('auth.registering') + '</span>';
+      try {
+        const res = await apiPost(API + '/api/auth/register/', {
+          phone: state.regPhone,
+          code: state.regCode,
+          username: username,
+          first_name: firstName,
+          last_name: lastName,
+          role: state.regRole,
+        });
+        state.token = res.token;
+        localStorage.setItem('access_token', res.token);
+        closeModal();
+        await checkAuth();
+        showToast(_t('auth.register.success'));
+      } catch (e) {
+        const errEl = document.getElementById('reg-info-error');
+        errEl.textContent = e.message || _t('common.error');
+        errEl.classList.remove('hidden');
+      }
+      btn.disabled = false; btn.innerHTML = '<span>' + _t('auth.register.btn') + '</span>';
+    }
+
+    function logout() {
+      state.token = null;
+      state.user = null;
+      state.savedIds = new Set();
+      state.savedMap = new Map();
+      localStorage.removeItem('access_token');
+      updateAuthUI();
+      showToast(_t('auth.logout.success'));
+      showPage('home');
+    }
+
+    // ─── Saved ───────────────────────────────────────────────────────
+    async function fetchSavedIds() {
+      if (!state.token) { state.savedIds = new Set(); state.savedMap = new Map(); return; }
+      try {
+        const data = await apiGet(API + '/api/saved/');
+        const results = data.results || data;
+        state.savedIds = new Set();
+        state.savedMap = new Map();
+        (Array.isArray(results) ? results : []).forEach(s => {
+          const vid = typeof s.vacancy === 'object' ? s.vacancy.id : s.vacancy;
+          state.savedIds.add(vid);
+          state.savedMap.set(vid, s.id);
+        });
+        updateSavedCount();
+      } catch (e) { /* ignore */ }
+    }
+
+    async function toggleSave(vacancyId) {
+      if (!state.token) { showToast(_t('saved.login.first')); return; }
+      try {
+        if (state.savedIds.has(vacancyId)) {
+          const savedId = state.savedMap.get(vacancyId);
+          await apiDelete(API + '/api/saved/' + savedId + '/');
+          state.savedIds.delete(vacancyId);
+          state.savedMap.delete(vacancyId);
+          showToast(_t('saved.removed'));
+        } else {
+          const res = await apiPost(API + '/api/saved/', { vacancy: vacancyId });
+          state.savedIds.add(vacancyId);
+          state.savedMap.set(vacancyId, res.id);
+          showToast(_t('saved.added'));
+        }
+        updateSavedCount();
+        updateAllHeartIcons();
+      } catch (e) {
+        showToast(e.message || _t('common.error'));
+      }
+    }
+
+    function updateSavedCount() {
+      const el = document.getElementById('saved-count');
+      if (el) {
+        const c = state.savedIds.size;
+        el.textContent = c > 0 ? c : '';
+        el.classList.toggle('hidden', c === 0);
+      }
+    }
+
+    function updateAllHeartIcons() {
+      document.querySelectorAll('.heart-btn[data-vacancy-id]').forEach(el => {
+        const id = parseInt(el.dataset.vacancyId);
+        const saved = state.savedIds.has(id);
+        el.classList.toggle('saved', saved);
+        el.querySelector('i').className = saved ? 'bx bxs-heart' : 'bx bx-heart';
+      });
+    }
+
+    // ─── Categories ──────────────────────────────────────────────────
+    async function fetchCategories() {
+      try {
+        const data = await apiGet(API + '/api/vacancies/categories/');
+        const results = data.results || data;
+        state.categories = Array.isArray(results) ? results : [];
+        renderCategories(state.categories);
+        populateCategoryFilter(state.categories);
+        renderHeroBadges(state.categories);
+      } catch (e) {
+        document.getElementById('category-grid').innerHTML = '<div class="text-center col-span-4 text-gray-400 py-8">' + _t('common.categories.not.loaded') + '</div>';
+      }
+    }
+
+    function renderCategories(cats) {
+      const grid = document.getElementById('category-grid');
+      if (!cats.length) { empty(grid, _t('common.categories.empty')); return; }
+      const display = cats.slice(0, 8);
+      grid.innerHTML = display.map((c, i) => `
+        <div class="card !p-6 text-center cursor-pointer" style="animation: cardStagger 0.5s ease ${0.1 + i * 0.1}s forwards; opacity:0;" onclick="filterByCategory('${c.name || c.id}')">
+          <div class="w-16 h-16 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl shadow-sm">${categoryIcon(c.name)}</div>
+          <p class="font-semibold text-gray-900">${c.name}</p>
+          <p class="text-sm text-gray-400 mt-1">${c.vacancy_count || 0} ${_t('common.vacancy.label')}</p>
+        </div>
+      `).join('');
+    }
+
+    function renderHeroBadges(cats) {
+      const el = document.getElementById('hero-badges');
+      const popular = cats.slice(0, 6);
+      el.innerHTML = popular.map(c =>
+        `<span class="badge badge-yellow cursor-pointer hover:scale-105 transition" onclick="filterByCategory('${c.name}')">${c.name}</span>`
+      ).join('');
+    }
+
+    function populateCategoryFilter(cats) {
+      const sel = document.getElementById('filter-category');
+      sel.innerHTML = '<option value="">' + _t('filter.all.categories') + '</option>' + cats.map(c =>
+        '<option value="' + (c.slug || c.id || c.name) + '">' + c.name + '</option>'
+      ).join('');
+    }
+
+    // ─── Vacancies ───────────────────────────────────────────────────
+    async function fetchVacancies(pageUrl) {
+      const container = document.getElementById('vacancy-full-list');
+      loading(container);
+      document.getElementById('vacancy-pagination').classList.add('hidden');
+      state.isLoading = true;
+
+      try {
+        const f = state.filters;
+        const params = new URLSearchParams();
+        if (f.search) params.set('search', f.search);
+        if (f.category) params.set('category', f.category);
+        if (f.location) params.set('location', f.location);
+        if (f.employment_type) params.set('employment_type', f.employment_type);
+        if (f.experience_level) params.set('experience_level', f.experience_level);
+        if (f.ordering) params.set('ordering', f.ordering);
+
+        const url = pageUrl || (API + '/api/vacancies/?' + params.toString());
+        const data = await apiGet(url);
+        state.currentVacancies = data.results || data;
+        state.vacanciesCount = data.count || 0;
+        state.vacanciesNext = data.next;
+        state.vacanciesPrev = data.previous;
+
+        renderVacancyList(container, state.currentVacancies, true);
+        updatePagination();
+      } catch (e) {
+        container.innerHTML = '<div class="text-center py-16 text-gray-400"><p class="text-4xl mb-3">' + _t('common.loading.error.icon') + '</p><p class="text-lg">' + _t('common.vacancies.not.loaded') + '</p><p class="text-sm mt-1">' + (e.message || '') + '</p></div>';
+      }
+      state.isLoading = false;
+    }
+
+    function renderVacancyList(container, items, full) {
+      if (!items.length) { empty(container, _t('common.not.found')); return; }
+      container.innerHTML = items.map((v, i) => {
+        const companyName = v.company_name || _t('vacancy.unknown.company');
+        const catName = v.category_name || '';
+        const saved = state.savedIds.has(v.id);
+        return `
+          <div class="card !p-5 cursor-pointer" style="animation: cardStagger 0.5s ease ${0.1 + i * 0.05}s forwards; opacity:0;" onclick="openVacancyDetail(${v.id})">
+            <div class="flex items-center gap-3 mb-3">
+              ${companyHtml(v.company_logo, v.company_size, companyName)}
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-gray-900 truncate">${v.title}</p>
+                <p class="text-sm text-gray-400 truncate">${companyName}</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="badge ${badgeClass(catName)}">${catName || _t('vacancy.unknown.category')}</span>
+                <span class="heart-btn ${saved ? 'saved' : ''}" data-vacancy-id="${v.id}" onclick="event.stopPropagation();toggleSave(${v.id})"><i class="${saved ? 'bx bxs-heart' : 'bx bx-heart'}"></i></span>
+              </div>
+            </div>
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <p class="font-semibold" style="background: linear-gradient(135deg, #B8860B, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${fmtSalary(v.salary_from, v.salary_to, v.currency)}</p>
+              <p class="text-xs text-gray-400">${v.location || ''}${v.location && v.employment_type ? ' • ' : ''}${employmentLabel(v.employment_type)}</p>
+            </div>
+            <p class="text-xs text-gray-300 mt-2">${timeAgo(v.created_at)}</p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function employmentLabel(type) {
+      const m = { 'full_time': _t('filter.full.time'), 'part_time': _t('filter.part.time'), 'remote': _t('filter.remote'), 'internship': _t('filter.internship'), 'office': _t('filter.office') };
+      return m[type] || type || '';
+    }
+
+    function experienceLabel(exp) {
+      const m = { 'no_exp': _t('filter.no.exp'), 'less_1': '1 yilgacha', '1_3': _t('filter.exp.1_3'), '3_5': _t('filter.exp.3_5'), '5_plus': _t('filter.exp.5_plus') };
+      return m[exp] || exp || '';
+    }
+
+    function updatePagination() {
+      const pag = document.getElementById('vacancy-pagination');
+      const info = document.getElementById('pag-info');
+      if (!state.vacanciesNext && !state.vacanciesPrev) { pag.classList.add('hidden'); return; }
+      pag.classList.remove('hidden');
+      const shown = state.currentVacancies.length;
+      info.textContent = _t('common.paginator.info', { shown: shown, total: state.vacanciesCount });
+      document.getElementById('pag-prev').style.opacity = state.vacanciesPrev ? '1' : '0.4';
+      document.getElementById('pag-next').style.opacity = state.vacanciesNext ? '1' : '0.4';
+    }
+
+    async function loadVacancyPage(dir) {
+      if (state.isLoading) return;
+      if (dir === 'next' && state.vacanciesNext) await fetchVacancies(state.vacanciesNext);
+      else if (dir === 'prev' && state.vacanciesPrev) await fetchVacancies(state.vacanciesPrev);
+    }
+
+    function applyFilters() {
+      state.filters.category = document.getElementById('filter-category').value;
+      state.filters.location = document.getElementById('filter-location').value;
+      state.filters.employment_type = document.getElementById('filter-employment').value;
+      state.filters.experience_level = document.getElementById('filter-experience').value;
+      document.getElementById('vacancies-title').textContent = _t('section.vacancies');
+      fetchVacancies();
+    }
+
+    function filterByCategory(name) {
+      const slug = name;
+      state.filters.search = '';
+      state.filters.category = slug;
+      state.filters.location = '';
+      state.filters.employment_type = '';
+      state.filters.experience_level = '';
+      document.getElementById('filter-category').value = slug;
+      document.getElementById('filter-location').value = '';
+      document.getElementById('filter-employment').value = '';
+      document.getElementById('filter-experience').value = '';
+      document.getElementById('vacancies-title').textContent = name + ' ' + _t('section.vacancies');
+      showPage('vacancies');
+      fetchVacancies();
+    }
+
+    function doSearch() {
+      const q = document.getElementById('search-input').value.trim();
+      state.filters.search = q;
+      state.filters.category = '';
+      state.filters.location = '';
+      state.filters.employment_type = '';
+      state.filters.experience_level = '';
+      document.getElementById('filter-category').value = '';
+      document.getElementById('filter-location').value = '';
+      document.getElementById('filter-employment').value = '';
+      document.getElementById('filter-experience').value = '';
+      document.getElementById('vacancies-title').textContent = q ? _t('search.title', { q: q }) : _t('section.vacancies');
+      showPage('vacancies');
+      fetchVacancies();
+    }
+
+    function resetFilters() {
+      state.filters = { search: '', category: '', location: '', employment_type: '', experience_level: '', ordering: '' };
+      document.getElementById('search-input').value = '';
+      document.getElementById('vacancies-title').textContent = _t('section.vacancies');
+    }
+
+    // ─── Vacancy Detail ─────────────────────────────────────────────
+    async function openVacancyDetail(id) {
+      try {
+        const v = await apiGet(API + '/api/vacancies/' + id + '/');
+        state.detailVacancy = v;
+        const companyName = v.company_name || _t('vacancy.unknown.company');
+        const catName = v.category_name || '';
+        const saved = state.savedIds.has(v.id);
+
+        document.getElementById('detail-title').textContent = v.title;
+        document.getElementById('detail-company').textContent = companyName;
+        document.getElementById('detail-salary').textContent = fmtSalary(v.salary_from, v.salary_to, v.currency);
+        document.getElementById('detail-description').textContent = v.description || _t('vacancy.no.description');
+
+        document.getElementById('detail-badges').innerHTML = [
+          catName ? '<span class="badge ' + badgeClass(catName) + '">' + catName + '</span>' : '',
+          v.location ? '<span class="badge badge-blue">' + v.location + '</span>' : '',
+          v.employment_type ? '<span class="badge badge-green">' + employmentLabel(v.employment_type) + '</span>' : '',
+          v.experience_level ? '<span class="badge badge-purple">' + experienceLabel(v.experience_level) + '</span>' : '',
+        ].filter(Boolean).join('');
+
+        document.getElementById('detail-meta').innerHTML = [
+          v.location ? '<span><i class="bx bx-map-pin text-yellow-600"></i> ' + v.location + '</span>' : '',
+          v.employment_type ? '<span><i class="bx bx-time text-yellow-600"></i> ' + employmentLabel(v.employment_type) + '</span>' : '',
+          v.created_at ? '<span><i class="bx bx-calendar text-yellow-600"></i> ' + formatDate(v.created_at) + '</span>' : '',
+          companyName ? '<span><i class="bx bx-building text-yellow-600"></i> ' + companyName + '</span>' : '',
+        ].filter(Boolean).join('');
+
+        const saveBtn = document.getElementById('detail-save-btn');
+        saveBtn.setAttribute('data-vacancy-id', v.id);
+        saveBtn.innerHTML = saved ? '<i class="bx bxs-heart"></i>' : '<i class="bx bx-heart"></i>';
+        saveBtn.classList.toggle('saved', saved);
+
+        const applyBtn = document.getElementById('detail-apply-btn');
+        if (state.token) {
+          applyBtn.classList.remove('hidden');
+          applyBtn.innerHTML = '<span>' + _t('vacancy.apply') + '</span>';
+        } else {
+          applyBtn.classList.remove('hidden');
+          applyBtn.innerHTML = '<span>' + _t('vacancy.apply.login') + '</span>';
+        }
+
+        openModal('vacancy-detail');
+      } catch (e) {
+        showToast(_t('common.error'));
+      }
+    }
+
+    function toggleSaveFromDetail() {
+      if (state.detailVacancy) toggleSave(state.detailVacancy.id);
+    }
+
+    async function applyToVacancy() {
+      if (!state.token) { closeModal(); openModal('login'); return; }
+      if (!state.detailVacancy) return;
+      try {
+        await apiPost(API + '/api/applications/', { vacancy_id: state.detailVacancy.id });
+        showToast(_t('app.submitted'));
+        closeModal();
+      } catch (e) {
+        showToast(e.message || _t('common.error'));
+      }
+    }
+
+    // ─── Companies ──────────────────────────────────────────────────
+    let companiesSearchTimer;
+
+    function fetchCompaniesDelayed() {
+      clearTimeout(companiesSearchTimer);
+      companiesSearchTimer = setTimeout(fetchCompanies, 300);
+    }
+
+    async function fetchCompanies() {
+      const container = document.getElementById('companies-list');
+      loading(container);
+      try {
+        const q = document.getElementById('company-search').value.trim();
+        const sort = document.getElementById('company-sort').value;
+        let url = API + '/api/companies/?ordering=' + encodeURIComponent(sort);
+        if (q) url += '&search=' + encodeURIComponent(q);
+        const data = await apiGet(url);
+        const results = data.results || data;
+        state.companies = Array.isArray(results) ? results : [];
+        renderCompanies(state.companies);
+      } catch (e) {
+        container.innerHTML = '<div class="text-center col-span-3 text-gray-400 py-16"><p class="text-4xl mb-3">' + _t('common.loading.error.icon') + '</p><p class="text-lg">' + _t('common.loading.error') + '</p></div>';
+      }
+    }
+
+    function renderCompanies(companies) {
+      const container = document.getElementById('companies-list');
+      if (!companies.length) { empty(container, _t('common.companies.empty')); return; }
+      container.innerHTML = companies.map((c, i) => {
+        const init = getCompanyInitial(c.name);
+        const vCount = c.vacancy_count || 0;
+        const aCount = c.application_count || 0;
+        const mSalary = c.max_salary;
+        return `
+          <div class="card !p-5 cursor-pointer" style="animation: cardStagger 0.5s ease ${0.1 + i * 0.1}s forwards; opacity:0;" onclick="showCompanyDetail(${c.id})">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-14 h-14 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-2xl flex items-center justify-center text-yellow-700 font-bold text-lg shadow-sm shrink-0">${c.logo ? '<img src="'+c.logo+'" class="w-full h-full rounded-2xl object-cover">' : init}</div>
+              <div class="flex-1 min-w-0">
+                <p class="font-semibold text-gray-900 truncate">${c.name}</p>
+                <p class="text-xs text-gray-400 truncate">${c.industry || c.location || ''}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 text-xs text-gray-400">
+              <span><i class="bx bx-briefcase text-yellow-600"></i> ${_t('companies.vacancy.count', { n: vCount })}</span>
+              <span><i class="bx bx-file text-yellow-600"></i> ${aCount} ${_t('common.applications.short')}</span>
+              ${mSalary ? '<span><i class="bx bx-dollar text-yellow-600"></i> ' + fmtSalary(parseFloat(mSalary), null, 'UZS') + '</span>' : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function showCompanyDetail(id) {
+      const c = state.companies.find(x => x.id === id);
+      if (!c) return;
+      state.filters.search = '';
+      state.filters.category = '';
+      state.filters.location = '';
+      state.filters.employment_type = '';
+      state.filters.experience_level = '';
+      document.getElementById('search-input').value = c.name;
+      doSearch();
+    }
+
+    // ─── Profile ────────────────────────────────────────────────────
+    function renderProfile() {
+      if (!state.user) { showToast('Tizimga kiring'); showPage('home'); return; }
+      const u = state.user;
+      const init = (u.first_name || u.username || '?').charAt(0).toUpperCase();
+      document.getElementById('profile-avatar').textContent = u.avatar ? '<img src="'+u.avatar+'" class="w-full h-full rounded-2xl object-cover">' : init;
+      if (u.avatar) document.getElementById('profile-avatar').innerHTML = '<img src="'+u.avatar+'" class="w-full h-full rounded-2xl object-cover">';
+      document.getElementById('profile-name').textContent = u.first_name + ' ' + (u.last_name || '');
+      document.getElementById('profile-phone').textContent = u.phone;
+      document.getElementById('profile-role').textContent = u.role === 'employer' ? _t('profile.role.employer') : _t('profile.role.seeker');
+      document.getElementById('profile-first-name').textContent = u.first_name || '-';
+      document.getElementById('profile-last-name').textContent = u.last_name || '-';
+      document.getElementById('profile-username').textContent = u.username || '-';
+      document.getElementById('profile-language').textContent = u.language || 'uz';
+      if (u.company || u.company_name) {
+        document.getElementById('profile-company-section').classList.remove('hidden');
+        document.getElementById('profile-company-name').textContent = u.company_name || u.company || '-';
+      } else {
+        document.getElementById('profile-company-section').classList.add('hidden');
+      }
+    }
+
+    // ─── Saved Page ─────────────────────────────────────────────────
+    async function renderSavedPage() {
+      const container = document.getElementById('saved-list');
+      if (!state.token) { empty(container, _t('saved.login.required')); return; }
+      loading(container);
+      try {
+        const data = await apiGet(API + '/api/saved/');
+        const results = data.results || data;
+        const items = Array.isArray(results) ? results : [];
+        if (!items.length) { empty(container, _t('saved.empty')); return; }
+        container.innerHTML = items.map((s, i) => {
+          const v = s.vacancy;
+          if (!v) return '';
+          const companyName = v.company_name || _t('vacancy.unknown.company');
+          const saved = state.savedIds.has(v.id);
+          return `
+            <div class="card !p-5 cursor-pointer" style="animation: cardStagger 0.5s ease ${0.1 + i * 0.1}s forwards; opacity:0;" onclick="openVacancyDetail(${v.id})">
+              <div class="flex items-center gap-3 mb-3">
+                ${companyHtml(v.company_logo, v.company_size, companyName)}
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-gray-900 truncate">${v.title}</p>
+                  <p class="text-sm text-gray-400 truncate">${companyName}</p>
+                </div>
+                <span class="heart-btn ${saved ? 'saved' : ''}" data-vacancy-id="${v.id}" onclick="event.stopPropagation();toggleSave(${v.id})"><i class="${saved ? 'bx bxs-heart' : 'bx bx-heart'}"></i></span>
+              </div>
+              <p class="font-semibold" style="background: linear-gradient(135deg, #B8860B, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">${fmtSalary(v.salary_from, v.salary_to, v.currency)}</p>
+              <p class="text-xs text-gray-400 mt-1">${v.location || ''}${v.location ? ' • ' : ''}${timeAgo(v.created_at)}</p>
+            </div>
+          `;
+        }).filter(Boolean).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="text-center py-16 text-gray-400"><p class="text-lg">' + _t('common.error') + '</p></div>';
+      }
+    }
+
+    // ─── Applications Page ──────────────────────────────────────────
+    async function renderApplicationsPage() {
+      const container = document.getElementById('applications-list');
+      if (!state.token) { empty(container, _t('app.login.required')); return; }
+      loading(container);
+      try {
+        const data = await apiGet(API + '/api/applications/');
+        const results = data.results || data;
+        const items = Array.isArray(results) ? results : [];
+        if (!items.length) { empty(container, _t('app.empty')); return; }
+        container.innerHTML = items.map((a, i) => {
+          const v = a.vacancy || {};
+          const title = v.title || _t('vacancy.unknown.company');
+          const companyName = v.company_name || _t('vacancy.unknown.company');
+          const status = a.status || 'yangi';
+          const statusClass = status === 'accepted' ? 'badge-green' : status === 'rejected' ? 'badge-red' : 'badge-yellow';
+          const statusLabel = status === 'accepted' ? _t('app.status.accepted') : status === 'rejected' ? _t('app.status.rejected') : _t('app.status.pending');
+          return `
+            <div class="card !p-5" style="animation: cardStagger 0.5s ease ${0.1 + i * 0.1}s forwards; opacity:0;">
+              <div class="flex items-center gap-3 mb-2">
+                ${companyHtml(a.vacancy?.company_logo, a.vacancy?.company_size, companyName)}
+                <div class="flex-1 min-w-0">
+                  <p class="font-semibold text-gray-900">${title}</p>
+                  <p class="text-sm text-gray-400">${companyName}</p>
+                </div>
+                <span class="badge ${statusClass}">${statusLabel}</span>
+              </div>
+              <p class="text-xs text-gray-300">${a.created_at ? _t('app.sent.at', { date: formatDate(a.created_at) }) : ''}</p>
+            </div>
+          `;
+        }).join('');
+      } catch (e) {
+        container.innerHTML = '<div class="text-center py-16 text-gray-400"><p class="text-lg">' + _t('common.error') + '</p></div>';
+      }
+    }
+
+    // ─── UI ──────────────────────────────────────────────────────────
+    function updateAuthUI() {
+      const buttons = document.getElementById('auth-buttons');
+      const menu = document.getElementById('user-menu');
+      const nameEl = document.getElementById('user-name');
+      const adminLink = document.getElementById('admin-link');
+
+      if (state.token && state.user) {
+        buttons.classList.add('hidden');
+        menu.classList.remove('hidden');
+        nameEl.textContent = state.user.first_name || state.user.username || _t('menu.profile');
+        if (state.user.role === 'admin') {
+          adminLink.classList.remove('hidden');
+        } else {
+          adminLink.classList.add('hidden');
+        }
+      } else {
+        buttons.classList.remove('hidden');
+        menu.classList.add('hidden');
+      }
+    }
+
+    function toggleUserMenu() {
+      document.getElementById('user-dropdown').classList.toggle('hidden');
+    }
+
+    function showPage(page) {
+      document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+      const el = document.getElementById('page-' + page);
+      if (el) el.classList.remove('hidden');
+      document.querySelectorAll('nav a').forEach(a => a.classList.remove('text-yellow-600'));
+      const navEl = document.getElementById('nav-' + page);
+      if (navEl) navEl.classList.add('text-yellow-600');
+      document.getElementById('user-dropdown')?.classList.add('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (page === 'profile') renderProfile();
+      if (page === 'saved') renderSavedPage();
+      if (page === 'applications') renderApplicationsPage();
+      if (page === 'vacancies' && !state.currentVacancies.length) fetchVacancies();
+      if (page === 'companies') fetchCompanies();
+      if (page === 'admin') loadAdminDashboard();
+    }
+
+    function openModal(type) {
+      const suffix = type === 'login' ? 'login' : type === 'register' ? 'register' : type === 'vacancy-detail' ? 'vacancy-detail' : type;
+      document.getElementById('modal-' + suffix).classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+      document.body.style.overflow = '';
+    }
+
+    function switchModal(type) {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.add('hidden'));
+      openModal(type);
+    }
+
+    function changeLang(code) {
+      state.lang = code;
+      localStorage.setItem('lang', code);
+      document.getElementById('lang-select').value = code;
+      applyTranslations();
+      // Re-render current page translations
+      const visible = document.querySelector('.page:not(.hidden)');
+      if (visible) {
+        const id = visible.id.replace('page-', '');
+        if (id === 'profile') renderProfile();
+        else if (id === 'saved') renderSavedPage();
+        else if (id === 'applications') renderApplicationsPage();
+        else if (id === 'vacancies') renderCurrentVacancyPage();
+        else if (id === 'companies') fetchCompanies();
+        else if (id === 'admin') loadAdminDashboard();
+        else renderHomePage();
+      }
+    }
+
+    function applyTranslations() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = _t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = _t(el.getAttribute('data-i18n-placeholder'));
+      });
+    }
+
+    function renderHomePage() {
+      const container = document.getElementById('vacancy-list');
+      const recent = state.currentVacancies.slice(0, 3);
+      renderVacancyList(container, recent.length ? recent : state.currentVacancies.slice(0, 3), false);
+    }
+
+    function renderCurrentVacancyPage() {
+      const container = document.getElementById('vacancy-full-list');
+      if (container && state.currentVacancies.length) {
+        renderVacancyList(container, state.currentVacancies, true);
+        updatePagination();
+      } else {
+        fetchVacancies();
+      }
+    }
+
+    // ─── Init ────────────────────────────────────────────────────────
+    document.addEventListener('click', function(e) {
+      const dd = document.getElementById('user-dropdown');
+      if (dd && !dd.classList.contains('hidden')) {
+        const btn = document.querySelector('#user-menu button');
+        if (btn && !btn.contains(e.target) && !dd.contains(e.target)) {
+          dd.classList.add('hidden');
+        }
+      }
+    });
+
+    async function fetchUsdRate() {
+      try {
+        const d = await apiGet(API + '/api/stats/usd_rate/');
+        state.usdRate = d.usd_to_uzs;
+      } catch (e) { /* use fallback */ }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const lang = localStorage.getItem('lang');
+      if (lang) { state.lang = lang; document.getElementById('lang-select').value = lang; }
+      applyTranslations();
+
+      fetchUsdRate();
+      setInterval(fetchUsdRate, 60000);
+
+      await checkAuth();
+      await fetchCategories();
+
+      const container = document.getElementById('vacancy-list');
+      loading(container);
+      try {
+        const data = await apiGet(API + '/api/vacancies/?ordering=-created_at');
+        const results = data.results || data;
+        const recentVacancies = (Array.isArray(results) ? results : []).slice(0, 3);
+        renderVacancyList(container, recentVacancies, false);
+      } catch (e) {
+        container.innerHTML = '<div class="text-center col-span-3 text-gray-400 py-8">' + _t('common.vacancies.not.loaded') + '</div>';
+      }
+
+      if (state.token) {
+        await fetchSavedIds();
+      }
+    });
+
+    async function loadAdminDashboard() {
+      try {
+        const data = await apiGet(API + '/api/stats/dashboard/');
+        document.getElementById('stat-users').textContent = data.total_users;
+        document.getElementById('stat-vacancies').textContent = data.total_vacancies;
+        document.getElementById('stat-active-vacancies').textContent = data.active_vacancies;
+        document.getElementById('stat-applications').textContent = data.total_applications;
+      } catch (e) {
+        document.getElementById('admin-stats').innerHTML = '<div class="col-span-4 text-center text-gray-400">' + _t('common.loading.error') + '</div>';
+      }
+      try {
+        const res = await apiGet(API + '/api/vacancies/?ordering=-created_at');
+        const items = res.results ? res.results.slice(0, 10) : [];
+        const container = document.getElementById('admin-recent-vacancies');
+        container.innerHTML = items.map(v => `
+          <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+            <div>
+              <div class="font-medium text-gray-900">${v.title}</div>
+              <div class="text-sm text-gray-500">${v.company_name || ''} — ${v.location || ''}</div>
+            </div>
+            <span class="text-sm ${v.is_active ? 'text-green-600' : 'text-red-500'}">${v.is_active ? _t('admin.vacancy.active') : _t('admin.vacancy.closed')}</span>
+          </div>
+        `).join('');
+      } catch (e) {
+        document.getElementById('admin-recent-vacancies').innerHTML = '<div class="text-gray-400 text-center">' + _t('common.not.loaded') + '</div>';
+      }
+    }
+  </script>
+</body>
+</html>

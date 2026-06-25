@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+venv/
+.env
+*.egg-info/
+dist/
+build/
+.DS_Store
+Thumbs.db
+media/
