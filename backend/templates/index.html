@@ -354,10 +354,11 @@
             </select>
             <select id="filter-experience" onchange="applyFilters()" class="input-field !w-auto !py-2 !pr-8 text-sm">
               <option value="" data-i18n="filter.experience">Tajriba</option>
-              <option value="no_experience" data-i18n="filter.no.exp">Hech qanday</option>
-              <option value="1_3_years" data-i18n="filter.exp.1_3">1-3 yil</option>
-              <option value="3_5_years" data-i18n="filter.exp.3_5">3-5 yil</option>
-              <option value="5+_years" data-i18n="filter.exp.5_plus">5+ yil</option>
+              <option value="no_exp" data-i18n="filter.no.exp">Tajribasiz</option>
+              <option value="less_1" data-i18n="filter.less.1">1 yilgacha</option>
+              <option value="1_3" data-i18n="filter.exp.1_3">1-3 yil</option>
+              <option value="3_5" data-i18n="filter.exp.3_5">3-6 yil</option>
+              <option value="5_plus" data-i18n="filter.exp.5_plus">5+ yil</option>
             </select>
           </div>
         </div>
@@ -616,6 +617,7 @@
         'filter.internship': 'Stajirovka',
         'filter.office': 'Ofis',
         'filter.no.exp': "Tajribasiz",
+        'filter.less.1': '1 yilgacha',
         'filter.exp.1_3': '1-3 yil',
         'filter.exp.3_5': '3-6 yil',
         'filter.exp.5_plus': '5+ yil',
@@ -758,6 +760,7 @@
         'filter.internship': 'Стажировка',
         'filter.office': 'Офис',
         'filter.no.exp': 'Без опыта',
+        'filter.less.1': 'до 1 года',
         'filter.exp.1_3': '1-3 года',
         'filter.exp.3_5': '3-6 лет',
         'filter.exp.5_plus': '5+ лет',
@@ -889,6 +892,7 @@
         'filter.internship': 'Internship',
         'filter.office': 'Office',
         'filter.no.exp': 'No experience',
+        'filter.less.1': 'Up to 1 year',
         'filter.exp.1_3': '1-3 years',
         'filter.exp.3_5': '3-6 years',
         'filter.exp.5_plus': '5+ years',
@@ -1036,18 +1040,18 @@
         const mnUzs = min ? Math.round(min * state.usdRate) : null;
         const mxUzs = max ? Math.round(max * state.usdRate) : null;
         const mnUzsN = n(mnUzs), mxUzsN = n(mxUzs);
-        if (mn && mx) result = mn + ' - ' + mx + ' $';
+        if (mn && mx && mn !== mx) result = mn + ' - ' + mx + ' $';
         else if (mn) result = _t('salary.from') + ' ' + mn + ' $';
         else result = _t('salary.up.to') + ' ' + mx + ' $';
-        if (mnUzsN && mxUzsN) result += ' (' + mnUzsN + ' - ' + mxUzsN + ' ' + _t('salary.som') + ')';
-        else if (mnUzsN) result += ' (' + mnUzsN + ' ' + _t('salary.som') + _t('salary.from') + ')';
-        else if (mxUzsN) result += ' (' + mxUzsN + ' ' + _t('salary.som') + _t('salary.up.to') + ')';
+        if (mnUzsN && mxUzsN && mnUzsN !== mxUzsN) result += ' (' + mnUzsN + ' - ' + mxUzsN + ' ' + _t('salary.som') + ')';
+        else if (mnUzsN) result += ' (' + _t('salary.from') + ' ' + mnUzsN + ' ' + _t('salary.som') + ')';
+        else if (mxUzsN) result += ' (' + _t('salary.up.to') + ' ' + mxUzsN + ' ' + _t('salary.som') + ')';
       } else {
-        if (mn && mx) result = mn + ' - ' + mx + ' ' + _t('salary.som');
+        if (mn && mx && mn !== mx) result = mn + ' - ' + mx + ' ' + _t('salary.som');
         else if (mn) result = _t('salary.from') + ' ' + mn + ' ' + _t('salary.som');
         else result = _t('salary.up.to') + ' ' + mx + ' ' + _t('salary.som');
         if (currency === 'USD' && min) {
-          result += ' (' + (min) + ' - ' + (max || min) + ' $)';
+          result += ' $' + (min !== max && max ? ' (' + _t('salary.from') + ' ' + n(min) + ' ' + _t('salary.som') + ')' : '');
         }
       }
       return result;
@@ -1061,7 +1065,7 @@
       if (logo) {
         return `<img src="${logo}" alt="${name}" class="w-11 h-11 rounded-xl object-cover shadow-sm">`;
       }
-      const s = (size || '').replace(/[+,]/g, '');
+      const s = String(size || '').replace(/[+,]/g, '');
       const num = parseInt(s, 10) || 0;
       if (num >= 1000) {
         return `<div class="w-11 h-11 icon-circle bg-gradient-to-br from-yellow-100 to-yellow-50 rounded-xl flex items-center justify-center text-yellow-700 shadow-sm"><i class="bx bx-buildings text-xl"></i></div>`;
@@ -1074,19 +1078,34 @@
 
     function categoryIcon(name) {
       const m = {
-        'IT': '💻', 'Marketing': '📊', 'Dizayn': '🎨', 'Moliya': '💰',
-        'Sales': '📈', 'Sotuv': '📈', 'HR': '👥', 'Administratsiya': '📋',
-        'Qurilish': '🏗️', 'Transport': '🚚', "Ta'lim": '📚',
-        "Sog'liqni saqlash": '🏥', 'Xizmat ko\'rsatish': '🛎️',
-        'Yurist': '⚖️', 'Buxgalteriya': '🧾', 'Media': '📺',
+        'IT / Telekommunikatsiya': '💻',
+        'Marketing / PR': '📊',
+        'Dizayn / Kreativ': '🎨',
+        'Moliya / Buxgalteriya': '💰',
+        'Sotuv / Savdo': '📈',
+        "Ta'lim / Fan": '📚',
+        'Tibbiyot / Farmatsiya': '🏥',
+        'Yuridik / Konsalting': '⚖️',
+        'HR / Kadrlar': '👥',
+        'Qurilish / Arxitektura': '🏗️',
+        'Transport / Logistika': '🚚',
+        'Xizmat ko\'rsatish': '🛎️',
+        'Media / Reklama': '📺',
+        'Administratsiya': '📋',
+        "Sog'liqni saqlash": '🏥',
       };
       return m[name] || '💼';
     }
 
     function badgeClass(name) {
       const m = {
-        'IT': 'badge-yellow', 'Marketing': 'badge-green', 'Dizayn': 'badge-blue',
-        'Moliya': 'badge-purple', 'HR': 'badge-red',
+        'IT / Telekommunikatsiya': 'badge-yellow',
+        'Marketing / PR': 'badge-green',
+        'Moliya / Buxgalteriya': 'badge-purple',
+        'Sotuv / Savdo': 'badge-blue',
+        "Ta'lim / Fan": 'badge-red',
+        'Tibbiyot / Farmatsiya': 'badge-green',
+        'Yuridik / Konsalting': 'badge-purple',
       };
       return m[name] || 'badge-yellow';
     }
@@ -1405,7 +1424,7 @@
     }
 
     function experienceLabel(exp) {
-      const m = { 'no_exp': _t('filter.no.exp'), 'less_1': '1 yilgacha', '1_3': _t('filter.exp.1_3'), '3_5': _t('filter.exp.3_5'), '5_plus': _t('filter.exp.5_plus') };
+      const m = { 'no_exp': _t('filter.no.exp'), 'less_1': _t('filter.less.1'), '1_3': _t('filter.exp.1_3'), '3_5': _t('filter.exp.3_5'), '5_plus': _t('filter.exp.5_plus') };
       return m[exp] || exp || '';
     }
 

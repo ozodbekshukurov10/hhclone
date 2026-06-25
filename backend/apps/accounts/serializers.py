@@ -7,12 +7,15 @@ User = get_user_model()
 class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
-        fields = ('id', 'phone', 'first_name', 'last_name', 'email', 'role', 'avatar', 'language', 'phone_verified')
+        fields = ('id', 'phone', 'username', 'first_name', 'last_name', 'email', 'role', 'avatar', 'language', 'phone_verified', 'company')
 
 
 class RegisterSerializer(serializers.Serializer):
     phone = serializers.CharField()
-    full_name = serializers.CharField()
+    code = serializers.CharField(max_length=6, required=False)
+    username = serializers.CharField(required=False)
+    first_name = serializers.CharField()
+    last_name = serializers.CharField(required=False)
     role = serializers.ChoiceField(choices=['seeker', 'employer'])
 
 

@@ -35,7 +35,7 @@ export default function RegisterPage() {
         )}
         {step === 'info' && (
           <div className="space-y-4">
-            <input type="text" placeholder={t('auth.phone')} value={form.full_name}
+            <input type="text" placeholder={t('auth.full_name')} value={form.full_name}
               onChange={e => setForm({ ...form, full_name: e.target.value })}
               className="w-full px-4 py-3 rounded-lg border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400" />
             <div className="flex gap-3">

@@ -41,7 +41,7 @@ class VerifyCodeView(APIView):
             user = User.objects.filter(phone=phone).first()
             if user:
                 refresh = RefreshToken.for_user(user)
-                return Response({'access': str(refresh.access_token), 'refresh': str(refresh), 'user': UserSerializer(user).data})
+                return Response({'token': str(refresh.access_token), 'access': str(refresh.access_token), 'refresh': str(refresh), 'user': UserSerializer(user).data})
             return Response({'verified': True, 'new_user': True})
         return Response({'error': 'Noto\'g\'ri kod yoki kod muddati tugagan'}, status=400)
 
@@ -54,22 +54,27 @@ class RegisterView(APIView):
         if not ser.is_valid():
             return Response(ser.errors, status=400)
         phone = ser.validated_data['phone']
-        full_name = ser.validated_data['full_name']
+        first_name = ser.validated_data['first_name']
+        last_name = ser.validated_data.get('last_name', '')
+        username = ser.validated_data.get('username', first_name)
         role = ser.validated_data['role']
-        if not OTPCode.objects.filter(phone=phone, is_verified=True).exists():
+        code = ser.validated_data.get('code', '')
+        if code:
+            if not verify_otp(phone, code):
+                return Response({'error': 'Kod noto\'g\'ri yoki muddati tugagan'}, status=400)
+        elif not OTPCode.objects.filter(phone=phone, is_verified=True).exists():
             return Response({'error': 'Avval SMS kodni tasdiqlang'}, status=400)
         if User.objects.filter(phone=phone).exists():
             return Response({'error': 'Bu raqam allaqachon ro\'yxatdan o\'tgan'}, status=400)
-        name_parts = full_name.strip().split(' ', 1)
         user = User.objects.create_user(
-            username=phone, phone=phone,
-            first_name=name_parts[0],
-            last_name=name_parts[1] if len(name_parts) > 1 else '',
+            username=username, phone=phone,
+            first_name=first_name,
+            last_name=last_name,
             role=role
         )
         OTPCode.objects.filter(phone=phone).delete()
         refresh = RefreshToken.for_user(user)
-        return Response({'access': str(refresh.access_token), 'refresh': str(refresh), 'user': UserSerializer(user).data})
+        return Response({'token': str(refresh.access_token), 'access': str(refresh.access_token), 'refresh': str(refresh), 'user': UserSerializer(user).data})
 
 
 class MeView(generics.RetrieveUpdateAPIView):

@@ -36,7 +36,7 @@ export default function LoginPage() {
             <button onClick={handleVerify} disabled={code.length < 4}
               className="btn-primary w-full disabled:opacity-50">{t('common.confirm')}</button>
             <button onClick={() => setStep('phone')}
-              className="text-sm text-yellow-600 hover:underline w-full">{t('auth.phone')} o'zgartirish</button>
+              className="text-sm text-yellow-600 hover:underline w-full">{t('auth.change_number')}</button>
           </div>
         )}
       </div>
