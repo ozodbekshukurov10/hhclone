@@ -241,13 +241,24 @@
       from { opacity: 0; transform: translateY(20px); }
       to { opacity: 1; transform: translateY(0); }
     }
+
+    .suggest-group { border-bottom: 1px solid #f3f4f6; }
+    .suggest-group:last-child { border-bottom: none; }
+    .suggest-group-title { padding: 8px 14px 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: #9ca3af; }
+    .suggest-item { display: flex; align-items: center; gap: 10px; padding: 8px 14px; cursor: pointer; font-size: 14px; color: #374151; transition: background 0.15s; }
+    .suggest-item:hover { background: #FFFDF0; }
+    .suggest-item i { font-size: 16px; color: #FFD700; width: 20px; text-align: center; }
+    .suggest-item .suggest-label { font-size: 10px; color: #9ca3af; background: #f3f4f6; padding: 1px 8px; border-radius: 8px; margin-left: auto; }
   </style>
 </head>
 <body>
   <div id="app">
     <header class="glass sticky top-0 z-50">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-        <a href="/" class="text-2xl font-bold select-none" style="background: linear-gradient(135deg, #B8860B, #FFD700, #FFA500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">HH.Clone</a>
+        <div class="flex items-center gap-2">
+          <button id="back-btn" onclick="goBack()" class="hidden text-gray-500 hover:text-yellow-600 transition text-xl p-1" title="Orqaga"><i class="bx bx-arrow-back"></i></button>
+          <a href="/" class="text-2xl font-bold select-none" style="background: linear-gradient(135deg, #B8860B, #FFD700, #FFA500); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;">HH.Clone</a>
+        </div>
         <nav class="hidden md:flex items-center gap-8 text-gray-600">
           <a href="#" onclick="showPage('home')" class="hover:text-yellow-600 transition text-sm font-medium" id="nav-home" data-i18n="nav.home">Bosh sahifa</a>
           <a href="#" onclick="showPage('vacancies')" class="hover:text-yellow-600 transition text-sm font-medium" id="nav-vacancies" data-i18n="nav.vacancies">Vakansiyalar</a>
@@ -287,8 +298,11 @@
           <div class="yellow-divider"></div>
           <h1 class="text-4xl md:text-6xl font-bold text-gray-900 mb-4 animate-up animate-up-d1" data-i18n="hero.title">Ish qidiryapsizmi?</h1>
           <p class="text-lg md:text-xl text-gray-500 mb-8 animate-up animate-up-d2" data-i18n="hero.subtitle">O'zingizga mos ishni toping</p>
-          <div class="max-w-2xl mx-auto flex gap-3 animate-up animate-up-d3">
-            <input type="text" id="search-input" data-i18n-placeholder="hero.search" placeholder="Vakansiya, kompaniya qidirish..." class="flex-1 px-6 py-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base shadow-sm" onkeydown="if(event.key==='Enter') doSearch()">
+          <div class="max-w-2xl mx-auto flex gap-3 animate-up animate-up-d3 relative">
+            <div class="flex-1 relative">
+              <input type="text" id="search-input" autocomplete="off" data-i18n-placeholder="hero.search" placeholder="Vakansiya, kompaniya qidirish..." class="w-full px-6 py-4 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-yellow-400 text-base shadow-sm" onkeydown="if(event.key==='Enter') doSearch()" oninput="onSearchInput()">
+              <div id="search-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-white rounded-xl shadow-lg border border-gray-100 z-50 overflow-hidden"></div>
+            </div>
             <button class="btn-primary px-8 text-base pulse-glow" onclick="doSearch()" data-i18n="hero.search.btn"><span>Qidirish</span></button>
           </div>
           <div class="flex gap-2 justify-center mt-6 flex-wrap animate-up animate-up-d4" id="hero-badges"></div>
@@ -529,6 +543,7 @@
       regRole: 'seeker',
       detailVacancy: null,
       isLoading: false,
+      pageHistory: [],
     };
 
     const LANG = {
@@ -1436,7 +1451,82 @@
       fetchVacancies();
     }
 
+    let suggestTimer;
+
+    function onSearchInput() {
+      clearTimeout(suggestTimer);
+      const q = document.getElementById('search-input').value.trim();
+      if (q.length < 2) { document.getElementById('search-suggestions').classList.add('hidden'); return; }
+      suggestTimer = setTimeout(() => fetchSuggestions(q), 250);
+    }
+
+    async function fetchSuggestions(q) {
+      try {
+        const data = await apiGet(API + '/api/stats/suggestions/?q=' + encodeURIComponent(q));
+        renderSuggestions(data);
+      } catch (e) { /* ignore */ }
+    }
+
+    function renderSuggestions(data) {
+      const el = document.getElementById('search-suggestions');
+      const hasAny = data.vacancies.length || data.companies.length || data.categories.length || data.locations.length;
+      if (!hasAny) { el.classList.add('hidden'); return; }
+
+      let html = '';
+      if (data.vacancies.length) {
+        html += '<div class="suggest-group"><div class="suggest-group-title">' + _t('section.vacancies') + '</div>';
+        data.vacancies.forEach(v => { html += '<div class="suggest-item" onclick="pickSuggestion(' + v.id + ')"><i class="bx bx-briefcase"></i><span>' + v.title + '</span><span class="suggest-label">' + _t('common.vacancy.label').replace('{n}','').trim() + '</span></div>'; });
+        html += '</div>';
+      }
+      if (data.companies.length) {
+        html += '<div class="suggest-group"><div class="suggest-group-title">' + _t('section.companies') + '</div>';
+        data.companies.forEach(c => { html += '<div class="suggest-item" onclick="pickCompany(' + c.id + ')"><i class="bx bx-building"></i><span>' + c.name + '</span></div>'; });
+        html += '</div>';
+      }
+      if (data.categories.length) {
+        html += '<div class="suggest-group"><div class="suggest-group-title">' + _t('section.categories') + '</div>';
+        data.categories.forEach(cat => { html += '<div class="suggest-item" onclick="pickCategory(' + cat.id + ')"><i class="bx bx-category"></i><span>' + cat.name + '</span></div>'; });
+        html += '</div>';
+      }
+      if (data.locations.length) {
+        html += '<div class="suggest-group"><div class="suggest-group-title">' + _t('filter.all.cities') + '</div>';
+        data.locations.forEach(l => { html += '<div class="suggest-item" onclick="pickLocation(\'' + l.replace(/'/g, "\\'") + '\')"><i class="bx bx-map-pin"></i><span>' + l + '</span></div>'; });
+        html += '</div>';
+      }
+      el.innerHTML = html;
+      el.classList.remove('hidden');
+    }
+
+    function pickSuggestion(id) {
+      document.getElementById('search-suggestions').classList.add('hidden');
+      openVacancyDetail(id);
+    }
+
+    function pickCompany(id) {
+      document.getElementById('search-suggestions').classList.add('hidden');
+      const c = state.companies.find(x => x.id === id);
+      if (c) { document.getElementById('search-input').value = c.name; showCompanyDetail(id); }
+    }
+
+    function pickCategory(id) {
+      document.getElementById('search-suggestions').classList.add('hidden');
+      const cats = state.categories;
+      const cat = cats.find(x => x.id === id);
+      if (cat) filterByCategory(cat.name);
+    }
+
+    function pickLocation(name) {
+      document.getElementById('search-input').value = name;
+      document.getElementById('search-suggestions').classList.add('hidden');
+      state.filters = { search: '', category: '', location: name, employment_type: '', experience_level: '', ordering: '' };
+      document.getElementById('filter-location').value = name;
+      document.getElementById('vacancies-title').textContent = name + ' ' + _t('section.vacancies');
+      showPage('vacancies');
+      fetchVacancies();
+    }
+
     function doSearch() {
+      document.getElementById('search-suggestions').classList.add('hidden');
       const q = document.getElementById('search-input').value.trim();
       state.filters.search = q;
       state.filters.category = '';
@@ -1588,7 +1678,7 @@
 
     // ─── Profile ────────────────────────────────────────────────────
     function renderProfile() {
-      if (!state.user) { showToast('Tizimga kiring'); showPage('home'); return; }
+      if (!state.user) { showToast('Tizimga kiring'); showPage('home', false); return; }
       const u = state.user;
       const init = (u.first_name || u.username || '?').charAt(0).toUpperCase();
       document.getElementById('profile-avatar').textContent = u.avatar ? '<img src="'+u.avatar+'" class="w-full h-full rounded-2xl object-cover">' : init;
@@ -1705,7 +1795,16 @@
       document.getElementById('user-dropdown').classList.toggle('hidden');
     }
 
-    function showPage(page) {
+    function showPage(page, pushHistory) {
+      const prev = document.querySelector('.page:not(.hidden)');
+      const prevId = prev ? prev.id.replace('page-', '') : null;
+      if (prevId === page) return;
+
+      if (pushHistory !== false && prevId) {
+        state.pageHistory.push(prevId);
+        history.pushState({ page: page }, '', '#/' + page);
+      }
+
       document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
       const el = document.getElementById('page-' + page);
       if (el) el.classList.remove('hidden');
@@ -1721,6 +1820,22 @@
       if (page === 'vacancies' && !state.currentVacancies.length) fetchVacancies();
       if (page === 'companies') fetchCompanies();
       if (page === 'admin') loadAdminDashboard();
+      updateBackButton();
+    }
+
+    function goBack() {
+      if (state.pageHistory.length > 0) {
+        const prev = state.pageHistory.pop();
+        showPage(prev, false);
+      }
+    }
+
+    function updateBackButton() {
+      const btn = document.getElementById('back-btn');
+      if (btn) {
+        const visible = state.pageHistory.length > 0 && !document.querySelector('.page#page-home:not(.hidden)');
+        btn.classList.toggle('hidden', !visible);
+      }
     }
 
     function openModal(type) {
@@ -1792,6 +1907,11 @@
           dd.classList.add('hidden');
         }
       }
+      const sg = document.getElementById('search-suggestions');
+      const inp = document.getElementById('search-input');
+      if (sg && !sg.classList.contains('hidden') && inp && !inp.contains(e.target) && !sg.contains(e.target)) {
+        sg.classList.add('hidden');
+      }
     });
 
     async function fetchUsdRate() {
@@ -1801,10 +1921,19 @@
       } catch (e) { /* use fallback */ }
     }
 
+    window.addEventListener('popstate', function(e) {
+      if (state.pageHistory.length > 0) {
+        const prev = state.pageHistory.pop();
+        showPage(prev, false);
+      }
+    });
+
     document.addEventListener('DOMContentLoaded', async () => {
       const lang = localStorage.getItem('lang');
       if (lang) { state.lang = lang; document.getElementById('lang-select').value = lang; }
       applyTranslations();
+
+      history.replaceState({ page: 'home' }, '', '#/home');
 
       fetchUsdRate();
       setInterval(fetchUsdRate, 60000);
