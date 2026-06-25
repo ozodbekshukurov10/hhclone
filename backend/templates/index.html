@@ -497,22 +497,22 @@
     </div>
 
     <div id="modal-vacancy-detail" class="modal-overlay hidden" onclick="if(event.target===this)closeModal()">
-      <div class="modal !max-w-2xl">
-        <div class="flex justify-between items-start mb-6">
+      <div class="modal !max-w-lg" style="padding: 40px 28px;">
+        <div class="flex justify-between items-start mb-10">
           <div class="flex-1">
-            <h2 class="text-2xl font-bold text-gray-900" id="detail-title"></h2>
-            <p class="text-gray-500" id="detail-company"></p>
+            <h2 class="text-xl font-bold text-gray-900" id="detail-title"></h2>
+            <p class="text-gray-500 text-sm mt-1" id="detail-company"></p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-3">
             <button onclick="toggleSaveFromDetail()" id="detail-save-btn" class="text-2xl text-gray-300 hover:text-red-500 transition heart-btn"><i class='bx bx-heart'></i></button>
             <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 text-2xl">&times;</button>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 mb-6" id="detail-badges"></div>
-        <p class="text-2xl font-bold mb-4" id="detail-salary" style="background: linear-gradient(135deg, #B8860B, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></p>
-        <div class="flex flex-wrap gap-4 mb-6 text-sm text-gray-500" id="detail-meta"></div>
-        <p class="text-gray-600 mb-8 leading-relaxed whitespace-pre-line" id="detail-description"></p>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-2 mb-8" id="detail-badges"></div>
+        <p class="text-xl font-bold mb-6" id="detail-salary" style="background: linear-gradient(135deg, #B8860B, #FFD700); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></p>
+        <div class="flex flex-wrap gap-4 mb-8 text-sm text-gray-500" id="detail-meta"></div>
+        <p class="text-gray-600 mb-12 leading-relaxed whitespace-pre-line" id="detail-description"></p>
+        <div class="flex gap-3 pt-2">
           <button onclick="applyToVacancy()" id="detail-apply-btn" class="btn-primary flex-1 text-center" data-i18n="vacancy.apply"><span>Ariza berish</span></button>
         </div>
       </div>
